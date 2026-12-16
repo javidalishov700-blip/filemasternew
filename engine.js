@@ -309,14 +309,8 @@ export async function run(
     for (const file of files) {
       const source = await PDFDocument.load(await file.arrayBuffer());
       const indices = pages?.trim()
-        ? pages.split(",").map((n) => Number(n) - 1)
+        ? parsePages(pages, source.getPageCount())
         : source.getPageIndices();
-      if (
-        indices.some(
-          (i) => !Number.isInteger(i) || i < 0 || i >= source.getPageCount(),
-        )
-      )
-        fail(t("Check the page numbers."));
       for (const [i, p] of (await out.copyPages(source, indices)).entries()) {
         out.addPage(p);
         await annotate(
@@ -346,4 +340,25 @@ export async function run(
     }
   }
   return result(await out.save(), "pdf");
+}
+
+function parsePages(value, count) {
+  const indices = [];
+  for (const part of value.split(",")) {
+    const pair = part.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    if (!pair) fail(t("Check the page numbers."));
+    const start = Number(pair[1]),
+      end = Number(pair[2] ?? pair[1]);
+    if (
+      Math.min(start, end) < 1 ||
+      Math.max(start, end) > count ||
+      indices.length + Math.abs(start - end) >= Math.max(10000, count)
+    )
+      fail(t("Check the page numbers."));
+    for (let i = start; ; i += Math.sign(end - start)) {
+      indices.push(i - 1);
+      if (i === end) break;
+    }
+  }
+  return indices;
 }

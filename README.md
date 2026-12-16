@@ -29,3 +29,11 @@ Telefon diline göre en, tr veya ru seçilir. Diğer diller İngilizce açılır
 `tests/features.py` için PyMuPDF gerekir. Önizleme çalışırken `python tests/features.py` dil seçimini, QR üretimini, metinden PDF oluşturmayı, geçmişten tekrar açmayı ve PDF üzerine çizimi sınar.
 
 [Mağaza araştırması](docs/store.md) ile [üç dilde mağaza metinleri](fastlane/metadata) depodadır. Codemagic bu metinleri otomatik yayımlamaz. Uygulama adı değişirken imzalama kimliği ve Codemagic bağlantı adı korunmuştur.
+
+## Dosya akışı
+
+Akıllı seçim, dosya uzantısına göre uygun araçları cihazda listeler. Ana ekrandaki dört kısayol önce favorilerden doldurulur. Geçmiş açıkken son dosya doğrudan açılabilir.
+
+Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyalarım bölümünden kayıtlı kopyanın adı da değiştirilebilir. Ayrı ad değiştirme aracı özgün dosyayı değiştirmeden bir kopya oluşturur. PDF düzenleyicide örneğin `1-3,6,5` veya `3-1` girilebilir.
+
+Üretim önizlemesi açıkken `python tests/workflow.py` ile ad değişikliği, geçmiş, çıktı ayarları, dosya sıralama ve PDF sayfa aralıklarını test edin. Test, Playwright ve PyMuPDF kullanır.

@@ -1,5 +1,6 @@
 Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlenir. Hesap veya reklam yok.
 
+• Dosya adını dışa aktarmadan önce değiştir. Favorilerini ana ekrandan aç ve son dosyanla çalışmaya devam et.
 • PDF sayfalarına yazı ekle, imza çiz, satırları vurgula ve filigran yerleştir. PDF belgelerini birleştir, sayfaları ayır, sırala veya döndür.
 • Fotoğrafları PDF yap veya PDF sayfalarını görsele dönüştür. JPG, PNG ve desteklenen WebP görsellerini boyutlandır.
 • PDF içindeki seçilebilir metni DOCX veya TXT olarak kaydet. Yazıdan yeni belge oluştur veya DOCX metnini PDF yap. Metin dönüşümlerinde sayfa düzeni ve görseller korunmaz. Taranmış belgeler için OCR desteği yoktur.

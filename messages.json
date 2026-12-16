@@ -462,5 +462,141 @@
   "Size": {
     "tr": "Boyut",
     "ru": "Размер"
+  },
+  "Smart pick": {
+    "tr": "Akıllı seçim",
+    "ru": "Умный выбор"
+  },
+  "Select a file for instant tool suggestions.": {
+    "tr": "Dosyanı seç, uygun araçları hemen gör.",
+    "ru": "Выберите файл, чтобы увидеть подходящие инструменты."
+  },
+  "Quick access": {
+    "tr": "Hızlı erişim",
+    "ru": "Быстрый доступ"
+  },
+  "Recent": {
+    "tr": "Son dosya",
+    "ru": "Недавнее"
+  },
+  "Rename": {
+    "tr": "Adı değiştir",
+    "ru": "Переименовать"
+  },
+  "Rename file": {
+    "tr": "Dosya adını değiştir",
+    "ru": "Переименовать файл"
+  },
+  "Save a copy with a new name": {
+    "tr": "Yeni adla bir kopya kaydet",
+    "ru": "Сохранить копию под новым именем"
+  },
+  "File name": {
+    "tr": "Dosya adı",
+    "ru": "Имя файла"
+  },
+  "Save name": {
+    "tr": "Adı kaydet",
+    "ru": "Сохранить имя"
+  },
+  "Cancel": {
+    "tr": "İptal",
+    "ru": "Отмена"
+  },
+  "Enter a valid, shorter name without special characters.": {
+    "tr": "Geçerli, özel işaret içermeyen daha kısa bir ad girin.",
+    "ru": "Введите допустимое короткое имя без спецсимволов."
+  },
+  "Add files": {
+    "tr": "Dosya ekle",
+    "ru": "Добавить файлы"
+  },
+  "Move up": {
+    "tr": "Yukarı taşı",
+    "ru": "Выше"
+  },
+  "Move down": {
+    "tr": "Aşağı taşı",
+    "ru": "Ниже"
+  },
+  "Remove": {
+    "tr": "Kaldır",
+    "ru": "Убрать"
+  },
+  "Delete this saved copy?": {
+    "tr": "Kayıtlı kopya silinsin mi?",
+    "ru": "Удалить эту копию?"
+  },
+  "Image": {
+    "tr": "Görsel",
+    "ru": "Фото"
+  },
+  "New": {
+    "tr": "Yeni",
+    "ru": "Создать"
+  },
+  "Merge": {
+    "tr": "Birleştir",
+    "ru": "Слияние"
+  },
+  "Audio": {
+    "tr": "Ses",
+    "ru": "Аудио"
+  },
+  "Tables": {
+    "tr": "Tablo",
+    "ru": "Таблицы"
+  },
+  "Compress": {
+    "tr": "Sıkıştır",
+    "ru": "Сжать"
+  },
+  "Use another tool": {
+    "tr": "Başka araçla devam et",
+    "ru": "Другой инструмент"
+  },
+  "Preview": {
+    "tr": "Önizleme",
+    "ru": "Просмотр"
+  },
+  "First page": {
+    "tr": "İlk sayfa",
+    "ru": "Первая страница"
+  },
+  "Preview unavailable": {
+    "tr": "Önizleme açılamadı",
+    "ru": "Просмотр недоступен"
+  },
+  "The result is larger than the original.": {
+    "tr": "Çıktı özgün dosyadan daha büyük.",
+    "ru": "Результат больше исходного файла."
+  },
+  "History is off. Export a copy before closing.": {
+    "tr": "Geçmiş kapalı. Kapatmadan önce dışa aktar.",
+    "ru": "История отключена. Экспортируйте файл перед закрытием."
+  },
+  "History is off. Existing files remain until deleted.": {
+    "tr": "Geçmiş kapalı. Eski dosyalar silinene kadar saklanır.",
+    "ru": "История отключена. Старые файлы сохраняются до удаления."
+  },
+  "History unavailable": {
+    "tr": "Geçmişe erişilemiyor",
+    "ru": "История недоступна"
+  },
+  "Search results": {
+    "tr": "Arama sonuçları",
+    "ru": "Результаты поиска"
+  },
+  "Back": {
+    "tr": "Geri",
+    "ru": "Назад"
+  },
+  "Not saved to history": {
+    "tr": "Geçmişe kaydedilmedi",
+    "ru": "Не сохранено в истории"
+  },
+  "Changes will be lost. Continue?": {
+    "tr": "Değişiklikler kaybolacak. Devam edilsin mi?",
+    "ru": "Изменения будут потеряны. Продолжить?"
   }
 }

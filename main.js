@@ -1,9 +1,16 @@
+import { safeName, splitName, renamed } from "./filenames";
+import { preview, canPreview, release } from "./preview";
 import { openEditor } from "./editor";
 let editor;
 import { t, lang } from "./i18n";
 import "@fontsource-variable/manrope";
 import {
   createIcons,
+  Pencil,
+  Eye,
+  ArrowUp,
+  ArrowDown,
+  Sparkles,
   QrCode,
   House,
   History,
@@ -38,6 +45,11 @@ import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { run, ext } from "./engine";
 const icons = {
+  Pencil,
+  Eye,
+  ArrowUp,
+  ArrowDown,
+  Sparkles,
   QrCode,
   House,
   History,
@@ -212,6 +224,14 @@ const tools = [
     "pdf docx txt",
   ],
 ];
+tools.push([
+  "rename",
+  t("Rename file"),
+  t("Save a copy with a new name"),
+  "pencil",
+  t("Docs"),
+  "*",
+]);
 tools.unshift(
   ...tools.splice(
     tools.findIndex((row) => row[0] === "edit"),
@@ -246,14 +266,77 @@ const star = (id) =>
   '">' +
   ic("star") +
   "</button>";
+const shortNames = {
+  edit: "Edit PDF",
+  read: "PDF → Word",
+  image: "Image",
+  link: "Download",
+  merge: "Merge",
+  doc: "Word → PDF",
+  sound: "Audio",
+  photos: "JPG → PDF",
+  table: "Tables",
+  compress: "Compress",
+  zip: "ZIP",
+  unzip: "Unzip",
+  raster: "PDF → JPG",
+  new: "New",
+  qr: "QR",
+  rename: "Rename",
+};
+function shortcuts() {
+  const ids = [...new Set([...stars, "edit", "image", "link", "new"])]
+    .filter((id) => tools.some((tool) => tool[0] === id))
+    .slice(0, 4);
+  return ids
+    .map((id, i) => {
+      const tool = tools.find((tool) => tool[0] === id);
+      return `<button data-shortcut="${id}" title="${tool[1]}"><b class="quick q${i}">${ic(tool[3])}</b>${t(shortNames[id])}</button>`;
+    })
+    .join("");
+}
+const aliases = {
+  edit: "signature sign split rotate stamp watermark highlight draw annotate reorder imza ayır sayfa döndür filigran not подпись разделить повернуть текст",
+  merge: "combine join birleştirme объединить",
+  image: "photo resize compress küçült fotoğraf boyut сжать фото",
+  link: "url indir video скачать",
+  sound: "extract audio extract ses çıkar звук",
+  photos: "pictures foto pdf",
+  rename: "name isim değiştir название",
+  doc: "word pdf",
+  read: "word pdf",
+  new: "write notes yaz not заметки",
+};
+const normalize = (value) =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ı", "i");
+function matches(tool, query) {
+  const [id, title, description, , group, inputs, formats] = tool;
+  const index = normalize(
+    [title, description, group, inputs, formats, aliases[id]].join(" "),
+  );
+  return query.split(/\s+/).every((word) => index.includes(word));
+}
 function cards() {
-  const q = $("#search").value.toLocaleLowerCase(lang);
+  const q = normalize($("#search").value.trim().replace(/^\./, ""));
+  if ($("#welcome")) {
+    $("#welcome").hidden = !!q || cat !== t("All");
+    $("#quick").innerHTML = shortcuts();
+  }
+  $("#listTitle").textContent = q
+    ? t("Search results")
+    : tab
+      ? t("Favorites")
+      : t("All tools");
   $("#grid").innerHTML =
     tools
       .map(([id, title, desc, icon, group], i) =>
         (tab === 1 && !stars.includes(id)) ||
         (cat !== t("All") && group !== cat) ||
-        !(title + " " + desc + " " + group).toLocaleLowerCase(lang).includes(q)
+        !matches(tools[i], q)
           ? ""
           : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${ic(icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`,
       )
@@ -266,6 +349,7 @@ function cards() {
   draw();
 }
 function home() {
+  release(main);
   nav.innerHTML =
     '<div class="brand"><img src="/logo.svg">FileWing</div>' +
     tabs
@@ -298,8 +382,9 @@ function home() {
     main.innerHTML +=
       (tab
         ? ""
-        : `<section><div><h2>${t("One place for every file.")}</h2><p>${t("Pick a file to see what you can do with it.")}</p><button data-id="auto">${ic("plus")} ${t("Choose file")}</button></div><img src="/art.svg"></section>`) +
-      "<h3>" +
+        : `<div id="welcome"><section><div><h2>${ic("sparkles")}${t("Smart pick")}</h2><p>${t("Select a file for instant tool suggestions.")}</p><button data-id="auto">${ic("plus")} ${t("Choose file")}</button></div><img alt="" src="/art.svg"></section>
+ <div id="quick" aria-label="${t("Quick access")}"></div><div id="last"></div></div>`) +
+      '<h3 id="listTitle">' +
       (tab ? t("Favorites") : t("All tools")) +
       '</h3><div class="chips">' +
       [t("All"), "PDF", t("Images"), t("Docs"), t("Media"), t("Archives")]
@@ -316,9 +401,10 @@ function home() {
         .join("") +
       '</div><div id="grid"></div>';
     $("#search").oninput = cards;
+    if (!tab && localStorage.keep !== "no") recent();
     cards();
   } else if (tab === 2) {
-    main.innerHTML += `<h3>${t("My files")}</h3><p>${t("Up to 10 recent files are kept here. Export a copy to keep it permanently.")}</p><div id="recent"></div>`;
+    main.innerHTML += `<h3>${t("My files")}</h3><p>${localStorage.keep === "no" ? t("History is off. Existing files remain until deleted.") : t("Up to 10 recent files are kept here. Export a copy to keep it permanently.")}</p><div id="recent"></div>`;
     recent();
   } else
     main.innerHTML +=
@@ -342,20 +428,85 @@ function home() {
   }
   draw();
 }
-const row = (o, k, history = false) =>
-  `<div class="row">${ic("file-text")}<span>${escape(o.name)}<small>${size(o.blob.size)}</small></span><button aria-label="${t("Export")}" data-save="${k}">${ic("download")}</button>${history ? `<button aria-label="${t("Use again")}" data-reuse="${k}">${ic("arrow-up-right")}</button><button aria-label="${t("Delete")}" data-del="` + k + '">' + ic("trash-2") + "</button>" : ""}</div>`;
+function action(key, k, icon, label) {
+  return `<button title="${t(label)}" aria-label="${t(label)}" data-${key}="${k}">${ic(icon)}</button>`;
+}
+function row(o, k, history = false) {
+  return `<article class="row">
+ <div class="filename">${ic("file-text")}<span>${escape(o.name)}<small>${size(o.blob.size)}</small></span>${action("rename", k, "pencil", "Rename")}</div>
+ <div class="actions">
+ ${canPreview(o) ? action("preview", k, "eye", "Preview") : ""}
+ ${history ? action("del", k, "trash-2", "Delete") : ""}
+ ${history || outputs.length > 1 ? action("reuse", k, "arrow-up-right", "Use again") : ""}
+ <button class="export" aria-label="${t("Export")}" data-save="${k}">${ic("download")}${t("Export")}</button></div>
+ <div class="preview" hidden></div></article>`;
+}
 async function recent() {
-  const items = await entries();
-  if ($("#recent"))
-    $("#recent").innerHTML =
-      items
-        .reverse()
-        .map(([k, o]) => row(o, k, true))
-        .join("") || `<p>${t("No files yet.")}</p>`;
-  draw();
+  const list = $("#recent"),
+    last = $("#last");
+  if (!list && (!last || localStorage.keep === "no")) return;
+  if (list) release(list);
+  try {
+    const items = (await entries()).reverse();
+    if (list)
+      list.innerHTML =
+        items.map(([k, o]) => row(o, k, true)).join("") ||
+        `<p>${t("No files yet.")}</p>`;
+    if (last) {
+      const [k, o] = items[0] || [];
+      last.innerHTML = o
+        ? `<button data-reuse="${k}">${ic("history")}<span>${t("Recent")}</span><b>${escape(o.name)}</b>${ic("chevron-right")}</button>`
+        : "";
+    }
+    draw();
+  } catch {
+    if (list) list.textContent = t("History unavailable");
+  }
+}
+function nameField(name) {
+  const [base, suffix] = splitName(name);
+  return `<label>${t("File name")}<span class="name-field"><input required autocomplete="off" name="filename" value="${escape(base)}"><b>${escape(suffix)}</b></span></label>`;
+}
+function results() {
+  const warning =
+    localStorage.keep === "no"
+      ? t("History is off. Export a copy before closing.")
+      : outputs.some((o) => !o.key)
+        ? t("Not saved to history")
+        : "";
+  const bigger = active === "compress" && outputs[0].blob.size > files[0].size;
+  show(`<div class="success">${ic("check")}</div><h2>${t("Your file is ready")}</h2>
+ ${warning ? `<p>${warning}</p>` : ""}
+ ${bigger ? `<p>${t("The result is larger than the original.")}</p>` : ""}
+ ${outputs.map((o, i) => row(o, i)).join("")}
+ ${outputs.length === 1 ? `<button class="continue" data-reuse="0">${t("Use another tool")}${ic("arrow-up-right")}</button>` : ""}`);
+}
+function renameItem(item, key, source) {
+  const box = document.createElement("dialog");
+  box.innerHTML = `<h2>${t("Rename")}</h2><form>${nameField(item.name)}<p role="alert"></p><button class="primary">${t("Save name")}</button><button type="button">${t("Cancel")}</button></form>`;
+  document.body.append(box);
+  box.onclose = () => box.remove();
+  box.querySelector("[type=button]").onclick = () => box.close();
+  box.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const button = box.querySelector(".primary");
+    button.disabled = true;
+    try {
+      const name = renamed(item.name, e.target.elements.filename.value);
+      if (key != null) await set(key, { name, blob: item.blob });
+      item.name = name;
+      source.querySelector(".filename span").firstChild.textContent = name;
+      box.close();
+    } catch (err) {
+      box.querySelector("p").textContent = err.message;
+      button.disabled = false;
+    }
+  };
+  box.showModal();
+  box.querySelector("input").select();
 }
 async function save({ name, blob }) {
-  name = name.replace(/[^\p{L}\d_. -]/gu, "_");
+  name = safeName(name);
   if (Capacitor.isNativePlatform()) {
     const data = await new Promise((resolve, reject) => {
       const r = new FileReader();
@@ -383,6 +534,8 @@ async function save({ name, blob }) {
   }
 }
 function show(html) {
+  release(modal);
+  modal.scrollTop = 0;
   modal.innerHTML =
     `<button aria-label="${t("Close")}" id="close">` +
     ic("x") +
@@ -432,7 +585,11 @@ function form(id) {
           ? `<label>${t("Media link")}<input required name="url" type="url" placeholder="https://…"></label>`
           : '<label class="upload">' +
             ic("folder-open") +
-            (files.length ? t("Change selection") : t("Choose file")) +
+            (files.length
+              ? multi
+                ? t("Add files")
+                : t("Change selection")
+              : t("Choose file")) +
             '<input hidden type="file" ' +
             (multi ? "multiple" : "") +
             (types === "*"
@@ -440,7 +597,22 @@ function form(id) {
               : ' accept=".' + types.split(" ").join(",.") + '"') +
             "></label>") +
       files
-        .map((f) => "<p>" + escape(f.name) + " · " + size(f.size) + "</p>")
+        .map(
+          (f, i) =>
+            `<div class="selected"><span>${escape(f.name)}<small>${size(f.size)}</small></span>${
+              multi
+                ? [
+                    i ? action("up", i, "arrow-up", "Move up") : "",
+                    i < files.length - 1
+                      ? action("down", i, "arrow-down", "Move down")
+                      : "",
+                    action("remove", i, "x", "Remove"),
+                  ]
+                    .join("")
+                    .replaceAll("<button ", "<button type='button' ")
+                : ""
+            }</div>`,
+        )
         .join("") +
       (id === "auto" && files.length
         ? tools
@@ -458,9 +630,10 @@ function form(id) {
             )
             .join("")
         : "") +
+      (id === "rename" && files.length ? nameField(files[0].name) : "") +
       (formats ? select(t("Output"), "to", opts) : "") +
       (id === "edit"
-        ? `<div id="editor"></div><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="3,1,2"></label>` +
+        ? `<div id="editor"></div><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="1-3, 6, 5"></label>` +
           select(t("Rotate clockwise (°)"), "angle", [
             "0",
             "90",
@@ -487,14 +660,39 @@ function form(id) {
           "</button>") +
       "</form>",
   );
-  if (id === "edit" && files.length && files[0].size <= 100e6)
+  if (id === "edit" && files.length && files[0].size <= 100e6) {
     editor = openEditor($("#editor"), files[0]);
+    $("#caption").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.target.blur();
+      }
+    };
+  }
   const picker = $("[type=file]");
   if (picker)
     picker.onchange = () => {
       if (picker.files.length) {
-        files = [...picker.files];
+        if (busy) return;
+        if (
+          editor &&
+          [...editor.marks.values()].some((a) => a.length) &&
+          !confirm(t("Changes will be lost. Continue?"))
+        )
+          return;
+        const options = new FormData(picker.form);
+        files = multi ? [...files, ...picker.files] : [...picker.files];
         form(id);
+        for (const [key, value] of options) {
+          const field = modal.querySelector("form").elements.namedItem(key);
+          if (!field || key === "filename") continue;
+          if (field.type === "checkbox") field.checked = true;
+          else if (
+            !field.options ||
+            [...field.options].some((o) => o.value === value)
+          )
+            field.value = value;
+        }
       }
     };
   $("form").onsubmit = submit;
@@ -502,7 +700,12 @@ function form(id) {
 async function submit(e) {
   e.preventDefault();
   if (busy || active === "auto") return;
-  const btn = $(".primary");
+  if (e.target.elements.content && !e.target.elements.content.value.trim()) {
+    e.target.elements.content.value = "";
+    e.target.reportValidity();
+    return;
+  }
+  const btn = $("dialog .primary");
   busy = true;
   btn.disabled = true;
   btn.textContent = t("Processing…");
@@ -520,30 +723,34 @@ async function submit(e) {
       throw Error(t("Supported formats • ") + allowed);
     if (files.reduce((n, f) => n + f.size, 0) > 100e6)
       throw Error(t("Select up to 100 MB in total."));
-    const r = await run(active, files, {
-      ...Object.fromEntries(new FormData(e.target)),
-      marks: editor?.marks,
-    });
+    const r =
+      active === "rename"
+        ? {
+            name: renamed(files[0].name, e.target.elements.filename.value),
+            blob: files[0],
+          }
+        : await run(active, files, {
+            ...Object.fromEntries(new FormData(e.target)),
+            marks: editor?.marks,
+          });
     outputs = [r].flat();
     if (!outputs.length) throw Error(t("Empty archive."));
-    let warning = "";
+    for (const o of outputs) o.name = safeName(o.name);
     if (localStorage.keep !== "no")
       try {
         const now = Date.now() * 1000;
-        for (const [i, o] of outputs.slice(-10).entries())
+        for (const [i, o] of outputs.slice(-10).entries()) {
           await set(now + i, o);
+          o.key = now + i;
+        }
         for (const [k] of (await entries()).slice(0, -10)) await del(k);
       } catch {
-        warning = t("Could not save locally. Export now.");
+        for (const o of outputs) delete o.key;
       }
     editor?.destroy();
     editor = null;
     modal.classList.remove("editing");
-    show(
-      `<h2>${t("Your file is ready")}</h2><p>${t("Tap the download icon to export.")}</p>` +
-        warning +
-        outputs.map((o, i) => row(o, i)).join(""),
-    );
+    results();
   } catch (err) {
     $("#error").textContent = err.message + t(" • Check your file or link.");
     btn.disabled = false;
@@ -553,10 +760,22 @@ async function submit(e) {
     busy = false;
   }
 }
+function discard() {
+  const changed = editor && [...editor.marks.values()].some((a) => a.length);
+  return (
+    !(
+      changed ||
+      $("dialog textarea")?.value ||
+      outputs.some((o) => !o.key && !o.exported)
+    ) || confirm(t("Changes will be lost. Continue?"))
+  );
+}
 modal.oncancel = (e) => {
-  if (busy) e.preventDefault();
+  if (busy || !discard()) e.preventDefault();
 };
 modal.onclose = () => {
+  release(modal);
+  recent();
   editor?.destroy();
   editor = null;
   files = [];
@@ -567,7 +786,7 @@ document.onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || busy) return;
   const d = b.dataset;
-  if (b.id === "close") modal.close();
+  if (b.id === "close" && discard()) modal.close();
   if (d.tab) {
     tab = +d.tab;
     cat = t("All");
@@ -593,23 +812,61 @@ document.onclick = async (e) => {
     form(d.id);
     if (d.id === "auto") $("[type=file]").click();
   }
-  if (d.use) form(d.use);
-  if (d.reuse) {
-    const item = await get(+d.reuse);
-    if (item) {
-      files = [new File([item.blob], item.name)];
-      form("auto");
-    }
+  if (d.shortcut) {
+    files = [];
+    form(d.shortcut);
   }
-  if (d.del) {
+  if (d.use) form(d.use);
+  if (d.up || d.down || d.remove) {
+    const i = Number(d.up ?? d.down ?? d.remove);
+    const [file] = files.splice(i, 1);
+    if (!d.remove) files.splice(i + (d.up ? -1 : 1), 0, file);
+    form(active);
+  }
+  if (d.del && confirm(t("Delete this saved copy?"))) {
     await del(+d.del);
+    release(main);
     recent();
   }
-  if (d.save)
-    try {
-      await save(modal.open ? outputs[d.save] : await get(+d.save));
-    } catch (err) {
-      alert(err.message);
+  const id = d.rename ?? d.preview ?? d.save ?? d.reuse;
+  if (id == null) return;
+  try {
+    const isResult = modal.contains(b);
+    const item = isResult ? outputs[id] : await get(+id);
+    if (!item) {
+      recent();
+      return;
     }
+    const source = b.closest(".row");
+    if (d.rename) renameItem(item, isResult ? item.key : +id, source);
+    if (d.preview) {
+      const target = source.querySelector(".preview");
+      target.hidden = !target.hidden;
+      if (!target.hidden) {
+        target.textContent = "…";
+        await preview(target, item);
+      } else {
+        release(source);
+        target.replaceChildren();
+      }
+    }
+    if (d.reuse) {
+      if (
+        isResult &&
+        outputs.some((o) => o !== item && !o.key && !o.exported) &&
+        !discard()
+      )
+        return;
+      files = [new File([item.blob], item.name)];
+      outputs = [];
+      form("auto");
+    }
+    if (d.save) {
+      await save(item);
+      item.exported = true;
+    }
+  } catch (err) {
+    alert(err.message);
+  }
 };
 home();
