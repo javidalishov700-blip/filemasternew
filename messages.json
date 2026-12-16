@@ -774,5 +774,13 @@
   "OCR for scanned pages": {
     "tr": "Taranan sayfalarda metni tanı (OCR)",
     "ru": "Распознавать сканы (OCR)"
+  },
+  "Print photos": {
+    "tr": "Fotoğraf yazdır",
+    "ru": "Печать фото"
+  },
+  "Print documents": {
+    "tr": "Belge yazdır",
+    "ru": "Печать документов"
   }
 }

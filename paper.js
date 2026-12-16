@@ -90,18 +90,18 @@ export async function scanPages(files, { filter, scanType }) {
 }
 export function printerControls() {
   return `<aside class="printer"><p>${t("Connect to the same Wi-Fi as your printer. Choose paper and copies in the print dialog.")}</p>
- ${native ? `<button type="button" id="setup">${t("Choose AirPrint printer")}</button><output id="printerName"></output><button hidden id="direct" type="submit">${t("Print to selected printer")}</button>` : ""}</aside>`;
+ ${native ? `<button type="button" data-setup>${t("Choose AirPrint printer")}</button><output data-printer-name></output><button hidden data-direct type="submit">${t("Print to selected printer")}</button>` : ""}</aside>`;
 }
 export function bindPrinter(root) {
-  const button = root.querySelector("#setup");
+  const button = root.querySelector("[data-setup]");
   if (!button) return;
-  const out = root.querySelector("#printerName");
-  root.querySelector("#direct").hidden = !selected;
+  const out = root.querySelector("[data-printer-name]");
+  root.querySelector("[data-direct]").hidden = !selected || !button.form;
   out.textContent = selected;
   button.onclick = async () => {
     try {
       selected = (await paper.choosePrinter()).name;
-      root.querySelector("#direct").hidden = !selected;
+      root.querySelector("[data-direct]").hidden = !selected || !button.form;
       out.textContent = selected;
     } catch (e) {
       out.textContent = e.message;

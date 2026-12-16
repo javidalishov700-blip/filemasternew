@@ -992,3 +992,58 @@ form input.ocr:not([hidden]) {
   display: inline-block;
   width: auto;
 }
+.print-center {
+  display: grid;
+  gap: 12px;
+  max-width: 660px;
+  margin: auto;
+}
+.print-center h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.print-center > button {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  gap: 14px;
+  text-align: left;
+  font-size: 16px;
+}
+.print-center > button span {
+  flex: 1;
+}
+.print-center small {
+  margin-top: 4px;
+}
+.print-center .printer {
+  border: 1px solid #dfdafa;
+}
+.print-center .printer button {
+  color: var(--purple);
+  min-height: 44px;
+}
+@media (max-width: 1000px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  nav button {
+    padding: 5px 0;
+    letter-spacing: -0.2px;
+    font-size: clamp(9px, 2.75vw, 12px);
+  }
+  nav [data-tab="4"] svg {
+    width: 37px;
+    height: 30px;
+    margin-top: -10px;
+    padding: 5px;
+    border-radius: 11px;
+    color: white;
+    background: linear-gradient(120deg, #8877ff, #5231d4);
+  }
+  nav [data-tab="4"].active svg {
+    box-shadow: 0 0 0 3px #e4dfff;
+  }
+}

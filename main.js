@@ -318,7 +318,13 @@ let tab = 0,
   active,
   busy = false,
   outputs = [];
-const tabs = [t("Home"), t("Favorites"), t("My files"), t("Settings")];
+const tabs = [
+  t("Home"),
+  t("Favorites"),
+  t("My files"),
+  t("Settings"),
+  t("Print"),
+];
 const star = (id) =>
   `<button aria-label="${t("Favorite")}" class="star ` +
   (stars.includes(id) ? "on" : "") +
@@ -422,17 +428,10 @@ function home() {
   release(main);
   nav.innerHTML =
     '<div class="brand"><img src="/logo.svg">FileWing</div>' +
-    tabs
+    [0, 1, 4, 2, 3]
       .map(
-        (t, i) =>
-          '<button data-tab="' +
-          i +
-          '" class="' +
-          (tab === i ? "active" : "") +
-          '">' +
-          ic(["house", "star", "folder-open", "settings-2"][i]) +
-          t +
-          "</button>",
+        (i) =>
+          `<button data-tab="${i}" ${tab === i ? 'class="active" aria-current="page"' : ""}>${ic(["house", "star", "folder-open", "settings-2", "printer"][i])}${tabs[i]}</button>`,
       )
       .join("") +
     "<small>" +
@@ -473,6 +472,17 @@ function home() {
     $("#search").oninput = cards;
     if (!tab && localStorage.keep !== "no") recent();
     cards();
+  } else if (tab === 4) {
+    const options = [
+      ["photo", "images", "Print photos", "JPG, PNG, WebP"],
+      ["document", "file-text", "Print documents", "PDF, DOCX, TXT"],
+      ["note", "file-pen-line", "Print note", t("Write a note")],
+      ["scan", "scan-line", "Scan document", t("Camera or photos to PDF")],
+    ];
+    main.innerHTML += `<div class="print-center"><h2>${t("Print & setup")}</h2>
+ ${options.map(([kind, icon, label, info], i) => `<button data-job="${kind}"><b class="quick q${i}">${ic(icon)}</b><span>${t(label)}<small>${info}</small></span>${ic("chevron-right")}</button>`).join("")}
+ ${printerControls()}</div>`;
+    bindPrinter(main);
   } else if (tab === 2) {
     main.innerHTML += `<h3>${t("My files")}</h3><p>${localStorage.keep === "no" ? t("History is off. Existing files remain until deleted.") : t("Up to 10 recent files are kept here. Export a copy to keep it permanently.")}</p><div id="recent"></div>`;
     recent();
@@ -625,7 +635,9 @@ function openQuality(o) {
   outputs = [];
   form(ext(o) === "mp4" ? "video" : "sound");
 }
-function form(id) {
+let printKind;
+function form(id, kind) {
+  printKind = kind;
   editor?.destroy();
   editor = null;
   sheetEditor = null;
@@ -634,9 +646,18 @@ function form(id) {
     id === "sheet" || (id === "edit" && !!files.length),
   );
   active = id;
-  const [, title, , , group, types, formats, hint] = tools.find(
+  let [, title, , , group, types, formats, hint] = tools.find(
     (t) => t[0] === id,
   ) || ["", t("Choose file"), "", "", "", "*"];
+  if (kind === "photo") {
+    title = t("Print photos");
+    types = pics;
+    hint = "";
+  }
+  if (kind === "document") {
+    title = t("Print documents");
+    types = "pdf docx txt";
+  }
   const multi = ["zip", "merge", "photos", "scan", "print"].includes(id);
   const select = (label, name, opts) =>
     "<label>" +
@@ -721,7 +742,7 @@ function form(id) {
             .join("")
         : "") +
       (id === "sheet" ? '<div id="sheet"></div>' : "") +
-      (id === "print"
+      (id === "print" && !kind
         ? `<button type="button" data-note="1">${t("Write a note")}</button>`
         : "") +
       (id === "new"
@@ -793,7 +814,7 @@ function form(id) {
   if (id === "scan")
     connectCamera(root, (pages) => {
       files.push(...pages);
-      form(id);
+      form(id, kind);
     });
   if (id === "sheet") sheetEditor = workbook($("#sheet"), files[0]);
   if (id === "print") bindPrinter(root);
@@ -842,7 +863,7 @@ function form(id) {
         }
         const options = new FormData(picker.form);
         files = multi ? [...files, ...picker.files] : [...picker.files];
-        form(id);
+        form(id, kind);
         for (const [key, value] of options) {
           const field = modal.querySelector("form").elements.namedItem(key);
           if (!field || key === "filename") continue;
@@ -888,7 +909,7 @@ async function submit(e) {
     e.target.inert = true;
     if (active === "print") {
       try {
-        await printFiles(files, e.submitter?.id === "direct");
+        await printFiles(files, e.submitter?.hasAttribute("data-direct"));
       } finally {
         btn.disabled = false;
         btn.textContent = t("Print options");
@@ -966,6 +987,7 @@ modal.oncancel = (e) => {
 };
 modal.onclose = () => {
   release(modal);
+  if (tab === 4) bindPrinter(main);
   recent();
   editor?.destroy();
   editor = null;
@@ -999,6 +1021,12 @@ document.onclick = async (e) => {
     localStorage.stars = JSON.stringify(stars);
     cards();
   }
+  if (d.job) {
+    files = [];
+    if (d.job === "note") form("new");
+    else if (d.job === "scan") form("scan");
+    else form("print", d.job);
+  }
   if (d.id) {
     files = [];
     form(d.id);
@@ -1013,7 +1041,7 @@ document.onclick = async (e) => {
     const i = Number(d.up ?? d.down ?? d.remove);
     const [file] = files.splice(i, 1);
     if (!d.remove) files.splice(i + (d.up ? -1 : 1), 0, file);
-    form(active);
+    form(active, printKind);
   }
   if (d.del && confirm(t("Delete this saved copy?"))) {
     await del(+d.del);
