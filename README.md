@@ -1,1 +1,23 @@
-# filemasternew
+# Dosyivo — PDF ve Dosya Araçları
+
+iOS 16+ için Türkçe Capacitor uygulaması. Sunucu ve reklam SDK'sı yoktur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
+
+## Geliştirme
+
+Node 24 ile depo kökünde `npm ci`, ardından `npm run dev`. Üretim çıktısı ve iOS eşitlemesi için `npm run ios`. macOS üzerinde Xcode ile ios/App/App.xcodeproj dosyasını açın. Swift paketlerini Xcode çözer.
+
+Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` sonrasında `npx vite preview --port 4173 --strictPort` çalışırken ikinci terminalde `python tests/smoke.py` çalıştırın. Medya bağlantı testleri yerel olarak üretilen içerik ve taklit HTTPS yanıtları kullanır.
+
+## Codemagic
+
+1. GitHub deposunu Codemagic'e bağlayın. codemagic.yaml bulunan dalı seçin. Önce ios-check ile imzasız derleyin.
+2. Apple Developer'da app.dosyivo.mobile kimliğini ve App Store Connect'te uygulamayı kaydedin. Başka bir kimlik gerekiyorsa capacitor.config.json, project.pbxproj ve codemagic.yaml içindeki kimlikleri birlikte değiştirin.
+3. Codemagic takımındaki App Store Connect entegrasyonuna Dosyivo adını verin veya YAML'daki entegrasyon adını mevcut adla değiştirin. Issuer ID, Key ID ve .p8 anahtarı yalnızca Codemagic'in güvenli entegrasyon ekranına girilir. iOS code signing bölümüne eşleşen Apple Distribution sertifikasını özel anahtarıyla ve App Store profilini ekleyin.
+4. ios-testflight iş akışını elle başlatın. Bu akış imzalı IPA oluşturup TestFlight'a yüklemeyi dener. Üretim yayını ayrıdır.
+
+## Yayın öncesi
+
+- Fiziksel iPhone'da Dosyalar seçicisini, paylaşımı, gerçek HTTPS indirmelerini, uçak modunu, büyük belgelerde bellek kullanımını ve güvenli ekran alanlarını kontrol edin.
+- DOCX ve PDF arasında metin aktarılır. OCR, orijinal sayfa düzenini koruma, şifreli PDF ve var olan metni değiştirme desteklenmez. PDF düzenleme sayfa seçimi, sıra, döndürme ve alt not içerir. Sıkıştırma sayfaları görsele çevirir.
+- Excel ilk sayfa verilerini kullanır. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı akış sitelerini desteklemez.
+- Uygulama adının uygunluğunu, lisansları, gizlilik bildirimlerini, destek ve gizlilik URL'lerini, ekran görüntülerini ve mağaza açıklamasını yayın öncesinde tamamlayın.
