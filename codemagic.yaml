@@ -1,6 +1,6 @@
 workflows:
   ios-check:
-    name: Dosyivo - iOS unsigned check
+    name: FileWing - iOS unsigned check
     instance_type: mac_mini_m2
     environment:
       node: "24"
@@ -17,7 +17,7 @@ workflows:
     artifacts:
       - build/Logs/Build/*.xcactivitylog
   ios-testflight:
-    name: Dosyivo - TestFlight
+    name: FileWing - TestFlight
     instance_type: mac_mini_m2
     integrations:
       app_store_connect: Dosyivo

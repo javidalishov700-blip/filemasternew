@@ -466,3 +466,80 @@ select {
     top: 6px;
   }
 }
+dialog.editing {
+  width: min(660px, 96%);
+  padding: 20px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.toolbar button {
+  min-width: 42px;
+  padding: 9px;
+}
+.toolbar output {
+  flex: 1;
+  text-align: center;
+}
+.toolbar select,
+.toolbar input:not([hidden]) {
+  margin: 0;
+  width: 38%;
+  min-width: 0;
+  padding: 7px;
+}
+.toolbar input[type="color"]:not([hidden]) {
+  padding: 2px;
+  width: 45px;
+  height: 36px;
+}
+.paper {
+  position: relative;
+  margin-top: 10px;
+  box-shadow: 0 1px 14px #20176024;
+}
+.paper canvas {
+  display: block;
+  width: 100%;
+}
+.paper canvas + canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#grid {
+  grid-auto-columns: minmax(0, 1fr);
+}
+.card {
+  overflow-wrap: anywhere;
+}
+.settings select {
+  background: white;
+}
+@media (max-width: 440px) {
+  nav button {
+    padding-inline: 4px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .chips button {
+    white-space: nowrap;
+  }
+  section button {
+    padding-inline: 10px;
+  }
+}

@@ -1,0 +1,9 @@
+Convert files, sign a PDF and create a document on your device. Choose a file and FileWing shows compatible tools. No ads or account required.
+
+• Add text, draw a signature, highlight passages or watermark pages. Merge PDFs, change page order, rotate and extract pages.
+• Turn photos into a PDF or export pages as images. Convert and resize JPG, PNG and supported WebP images.
+• Move selectable PDF text into DOCX or TXT. Create a document from typed text and convert DOCX text to PDF. Text conversion does not reproduce page layouts or images. Scanned pages require OCR, which is not included.
+• Convert spreadsheet data, create or extract ZIP archives, and make QR codes from text or links.
+• Convert short audio clips to MP3 or WAV and extract audio from supported videos. Download authorized media from direct HTTPS links only.
+
+Export a copy to keep it. Recent files can be turned off in Settings. Available in English, Turkish and Russian.

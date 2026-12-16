@@ -1,0 +1,1 @@
+merge,split,sign,compress,photo,image,jpg,png,docx,excel,csv,audio,wav,unzip,qr,resize,highlight

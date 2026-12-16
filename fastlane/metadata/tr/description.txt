@@ -1,0 +1,9 @@
+Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlenir. Hesap veya reklam yok.
+
+• PDF sayfalarına yazı ekle, imza çiz, satırları vurgula ve filigran yerleştir. PDF belgelerini birleştir, sayfaları ayır, sırala veya döndür.
+• Fotoğrafları PDF yap veya PDF sayfalarını görsele dönüştür. JPG, PNG ve desteklenen WebP görsellerini boyutlandır.
+• PDF içindeki seçilebilir metni DOCX veya TXT olarak kaydet. Yazıdan yeni belge oluştur veya DOCX metnini PDF yap. Metin dönüşümlerinde sayfa düzeni ve görseller korunmaz. Taranmış belgeler için OCR desteği yoktur.
+• Tablo verilerini dönüştür, ZIP arşivi oluştur veya aç, bağlantılardan ve metinlerden QR kod üret.
+• Kısa ses dosyalarını MP3 veya WAV yap, desteklenen videolardan ses çıkar. İndirme aracı yalnızca izinli doğrudan HTTPS dosya bağlantıları içindir.
+
+Kalıcı kopya için dosyanı dışa aktar. Son dosyaların saklanmasını ayarlardan kapatabilirsin. İngilizce, Türkçe ve Rusça kullanılabilir.

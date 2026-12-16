@@ -1,0 +1,466 @@
+{
+  "PDF to Word": {
+    "tr": "PDF’ten Word’e",
+    "ru": "PDF в Word"
+  },
+  "Save as DOCX or TXT": {
+    "tr": "DOCX veya TXT olarak kaydet",
+    "ru": "Сохранить в DOCX или TXT"
+  },
+  "Only selectable text is copied. Layout and images are omitted.": {
+    "tr": "Yalnızca seçilebilir metin aktarılır. Düzen ve görseller korunmaz.",
+    "ru": "Переносится только выделяемый текст без макета и изображений."
+  },
+  "Convert image": {
+    "tr": "Görsel dönüştür",
+    "ru": "Конвертер фото"
+  },
+  "Resize or convert JPG, PNG and WebP": {
+    "tr": "JPG, PNG, WebP ve boyutlandırma",
+    "ru": "Размер, JPG, PNG и WebP"
+  },
+  "Images": {
+    "tr": "Görsel",
+    "ru": "Фото"
+  },
+  "Animated files use a single frame.": {
+    "tr": "Hareketli görsellerin tek karesi kullanılır.",
+    "ru": "Для анимации используется один кадр."
+  },
+  "Download media": {
+    "tr": "Linkten indir",
+    "ru": "Скачать медиа"
+  },
+  "Save MP3 and MP4 links": {
+    "tr": "MP3 ve MP4 dosyalarını al",
+    "ru": "MP3 и MP4 по ссылке"
+  },
+  "Media": {
+    "tr": "Medya",
+    "ru": "Медиа"
+  },
+  "Use direct HTTPS links you have permission to download. Video platform pages are unsupported.": {
+    "tr": "Yalnızca izinli, doğrudan HTTPS dosya linkleri. Video platformu sayfaları desteklenmez.",
+    "ru": "Только прямые HTTPS-ссылки с правом скачивания. Страницы видеосервисов не поддерживаются."
+  },
+  "Merge PDFs": {
+    "tr": "PDF birleştir",
+    "ru": "Объединить PDF"
+  },
+  "Combine multiple documents": {
+    "tr": "Birden çok PDF’i tek dosya yap",
+    "ru": "Несколько документов в одном"
+  },
+  "Word to PDF": {
+    "tr": "Word’den PDF’e",
+    "ru": "Word в PDF"
+  },
+  "Convert DOCX and TXT files": {
+    "tr": "DOCX, TXT ve PDF dönüşümü",
+    "ru": "Конвертация DOCX и TXT"
+  },
+  "Docs": {
+    "tr": "Belge",
+    "ru": "Документы"
+  },
+  "Text only. Images and layout are omitted.": {
+    "tr": "Metin aktarılır. Görseller ve sayfa düzeni korunmaz.",
+    "ru": "Только текст без изображений и оформления."
+  },
+  "Convert audio": {
+    "tr": "Ses dönüştür",
+    "ru": "Конвертер аудио"
+  },
+  "MP3, WAV or audio from video": {
+    "tr": "MP3, WAV veya videodan ses",
+    "ru": "MP3, WAV или звук из видео"
+  },
+  "Use short files with audio your device can decode.": {
+    "tr": "Cihazın çözebildiği kısa, ses içeren dosyalar için.",
+    "ru": "Для коротких файлов со звуком, поддерживаемым устройством."
+  },
+  "Edit PDF": {
+    "tr": "PDF düzenle",
+    "ru": "Редактор PDF"
+  },
+  "Sign, highlight and reorder pages": {
+    "tr": "İmzala, vurgula ve sırala",
+    "ru": "Подпись, выделение и порядок страниц"
+  },
+  "Photos to PDF": {
+    "tr": "Görsellerden PDF",
+    "ru": "Фото в PDF"
+  },
+  "Create a photo document": {
+    "tr": "Fotoğrafları tek belgede topla",
+    "ru": "Собрать фото в документ"
+  },
+  "Convert tables": {
+    "tr": "Tablo dönüştür",
+    "ru": "Таблицы"
+  },
+  "Excel, CSV and JSON": {
+    "tr": "Excel, CSV ve JSON",
+    "ru": "Excel, CSV и JSON"
+  },
+  "First worksheet only. Use an array of rows for JSON.": {
+    "tr": "İlk sayfanın verileri aktarılır. JSON için satır dizileri kullanın.",
+    "ru": "Только первый лист. Для JSON используйте массив строк."
+  },
+  "Compress PDF": {
+    "tr": "PDF sıkıştır",
+    "ru": "Сжать PDF"
+  },
+  "Reduce page resolution": {
+    "tr": "Sayfaları düşük boyutta kaydet",
+    "ru": "Уменьшить разрешение"
+  },
+  "Pages become images. Links and text selection are lost. File size may increase.": {
+    "tr": "Sayfalar görsele dönüşür. Metin seçimi ve bağlantılar kaybolur. Boyut artabilir.",
+    "ru": "Страницы станут изображениями без активных ссылок и выделения текста. Размер может вырасти."
+  },
+  "Create ZIP": {
+    "tr": "ZIP oluştur",
+    "ru": "Создать ZIP"
+  },
+  "Bundle files in one archive": {
+    "tr": "Dosyaları tek arşivde paketle",
+    "ru": "Упаковать файлы в архив"
+  },
+  "Archives": {
+    "tr": "Arşiv",
+    "ru": "Архивы"
+  },
+  "Extract ZIP": {
+    "tr": "ZIP aç",
+    "ru": "Распаковать ZIP"
+  },
+  "Unpack archived files": {
+    "tr": "Arşivden dosyaları çıkar",
+    "ru": "Извлечь файлы из архива"
+  },
+  "PDF to images": {
+    "tr": "PDF’ten görsele",
+    "ru": "PDF в фото"
+  },
+  "Export pages in a ZIP": {
+    "tr": "Sayfaları ZIP içinde al",
+    "ru": "Получить страницы в ZIP"
+  },
+  "All": {
+    "tr": "Tümü",
+    "ru": "Все"
+  },
+  "Home": {
+    "tr": "Ana sayfa",
+    "ru": "Главная"
+  },
+  "Favorites": {
+    "tr": "Favoriler",
+    "ru": "Избранное"
+  },
+  "My files": {
+    "tr": "Dosyalarım",
+    "ru": "Файлы"
+  },
+  "Settings": {
+    "tr": "Ayarlar",
+    "ru": "Настройки"
+  },
+  "Favorite": {
+    "tr": "Favori",
+    "ru": "В избранное"
+  },
+  "Star a tool to add it here.": {
+    "tr": "Araçları yıldızla işaretleyerek buraya ekleyin.",
+    "ru": "Нажмите на звезду, чтобы добавить инструмент."
+  },
+  "No matching tools.": {
+    "tr": "Eşleşen araç yok.",
+    "ru": "Ничего не найдено."
+  },
+  "Processed on device": {
+    "tr": "Cihazda işlenir",
+    "ru": "Обработка на устройстве"
+  },
+  "File tools": {
+    "tr": "Dosya araçları",
+    "ru": "Инструменты"
+  },
+  "Search tools…": {
+    "tr": "Araç ara…",
+    "ru": "Поиск…"
+  },
+  "Search tools": {
+    "tr": "Araç ara",
+    "ru": "Поиск"
+  },
+  "One place for every file.": {
+    "tr": "Her dosya, tek yerde.",
+    "ru": "Всё для файлов"
+  },
+  "Pick a file to see what you can do with it.": {
+    "tr": "Dosyanı seç, sana uygun araçları gösterelim.",
+    "ru": "Выберите файл, и мы подберём инструменты."
+  },
+  "Choose file": {
+    "tr": "Dosya seç",
+    "ru": "Выбрать файл"
+  },
+  "All tools": {
+    "tr": "Tüm araçlar",
+    "ru": "Все инструменты"
+  },
+  "Up to 10 recent files are kept here. Export a copy to keep it permanently.": {
+    "tr": "Son 10 çıktı bu cihazda tutulur. Kalıcı bir kopya için dışa aktarın.",
+    "ru": "Здесь хранятся до 10 последних файлов. Экспортируйте копию для постоянного хранения."
+  },
+  "Keep recent files on device": {
+    "tr": "Son çıktıları cihazda sakla",
+    "ru": "Хранить последние файлы на устройстве"
+  },
+  "Clear saved files": {
+    "tr": "Kaydedilen çıktıları sil",
+    "ru": "Удалить сохранённые файлы"
+  },
+  "Privacy": {
+    "tr": "Gizlilik",
+    "ru": "Конфиденциальность"
+  },
+  "Files are processed on your device. When downloading, the host sees your IP and the requested URL. No ads or tracking.": {
+    "tr": "Dosyalar cihazınızda işlenir. Linkten indirme sırasında ilgili sunucu IP adresinizi ve istediğiniz adresi görür. Reklam ve takip yoktur.",
+    "ru": "Файлы обрабатываются на устройстве. При скачивании сервер видит ваш IP и запрошенный адрес. Без рекламы и отслеживания."
+  },
+  "Delete all saved files?": {
+    "tr": "Tüm yerel çıktılar silinsin mi?",
+    "ru": "Удалить все сохранённые файлы?"
+  },
+  "Deleted": {
+    "tr": "Silindi",
+    "ru": "Удалено"
+  },
+  "Export": {
+    "tr": "Dışa aktar",
+    "ru": "Экспорт"
+  },
+  "Delete": {
+    "tr": "Sil",
+    "ru": "Удалить"
+  },
+  "No files yet.": {
+    "tr": "Henüz dosya yok.",
+    "ru": "Файлов пока нет."
+  },
+  "Close": {
+    "tr": "Kapat",
+    "ru": "Закрыть"
+  },
+  "Media link": {
+    "tr": "Medya bağlantısı",
+    "ru": "Ссылка на медиа"
+  },
+  "Change selection": {
+    "tr": "Seçimi değiştir",
+    "ru": "Изменить выбор"
+  },
+  "Output": {
+    "tr": "Çıktı",
+    "ru": "Формат"
+  },
+  "Pages in order · blank for all": {
+    "tr": "Sayfalar · boşsa tümü",
+    "ru": "Порядок страниц · пусто для всех"
+  },
+  "Rotate clockwise (°)": {
+    "tr": "Saat yönünde döndür (°)",
+    "ru": "По часовой стрелке (°)"
+  },
+  "Footer note": {
+    "tr": "Sayfa altı notu",
+    "ru": "Подпись внизу"
+  },
+  "Longest side (px)": {
+    "tr": "Uzun kenar sınırı (px)",
+    "ru": "Длинная сторона (пикс.)"
+  },
+  "Lossy quality (%)": {
+    "tr": "Kayıplı kalite (%)",
+    "ru": "Качество сжатия (%)"
+  },
+  "Download": {
+    "tr": "İndir",
+    "ru": "Скачать"
+  },
+  "Start": {
+    "tr": "Başlat",
+    "ru": "Начать"
+  },
+  "Processing…": {
+    "tr": "İşleniyor…",
+    "ru": "Обработка…"
+  },
+  "Choose a file.": {
+    "tr": "Dosya seçin.",
+    "ru": "Выберите файл."
+  },
+  "Choose at least two PDFs.": {
+    "tr": "En az iki PDF seçin.",
+    "ru": "Выберите минимум два PDF."
+  },
+  "Supported formats • ": {
+    "tr": "Desteklenen biçimler • ",
+    "ru": "Форматы • "
+  },
+  "Select up to 100 MB in total.": {
+    "tr": "Toplam seçim 100 MB altında olmalı.",
+    "ru": "Общий размер до 100 МБ."
+  },
+  "Empty archive.": {
+    "tr": "Arşiv boş.",
+    "ru": "Пустой архив."
+  },
+  "Could not save locally. Export now.": {
+    "tr": "Cihazda saklanamadı. Şimdi dışa aktarın.",
+    "ru": "Не удалось сохранить. Экспортируйте сейчас."
+  },
+  "Your file is ready": {
+    "tr": "Dosyan hazır",
+    "ru": "Файл готов"
+  },
+  "Tap the download icon to export.": {
+    "tr": "Dışa aktarmak için indirme simgesine dokun.",
+    "ru": "Нажмите значок загрузки для экспорта."
+  },
+  " • Check your file or link.": {
+    "tr": " • Dosyayı veya bağlantıyı kontrol edin.",
+    "ru": " • Проверьте файл или ссылку."
+  },
+  "Try again": {
+    "tr": "Tekrar dene",
+    "ru": "Повторить"
+  },
+  "Unsupported output format.": {
+    "tr": "Cihaz bu çıktı biçimini desteklemiyor.",
+    "ru": "Формат не поддерживается."
+  },
+  "Page too large.": {
+    "tr": "Sayfa çok büyük.",
+    "ru": "Слишком большая страница."
+  },
+  "A direct HTTPS link is required.": {
+    "tr": "Doğrudan HTTPS bağlantısı gerekli.",
+    "ru": "Нужна прямая HTTPS-ссылка."
+  },
+  "Cannot open link.": {
+    "tr": "Bağlantı açılamadı.",
+    "ru": "Не удалось открыть ссылку."
+  },
+  "Download failed.": {
+    "tr": "Dosya alınamadı.",
+    "ru": "Не удалось скачать."
+  },
+  "Link directly to an MP3 or MP4.": {
+    "tr": "Bağlantı doğrudan MP3 veya MP4 dosyasına gitmeli.",
+    "ru": "Нужна прямая ссылка на MP3 или MP4."
+  },
+  "Rename duplicate files.": {
+    "tr": "Aynı adlı dosyaları yeniden adlandırın.",
+    "ru": "Переименуйте файлы с одинаковыми именами."
+  },
+  "Archive too large.": {
+    "tr": "Arşiv çok büyük.",
+    "ru": "Архив слишком большой."
+  },
+  "No selectable text found.": {
+    "tr": "Seçilebilir metin bulunamadı.",
+    "ru": "Нет выделяемого текста."
+  },
+  "Check the page numbers.": {
+    "tr": "Sayfa numaralarını kontrol edin.",
+    "ru": "Проверьте номера страниц."
+  },
+  "Language": {
+    "tr": "Dil",
+    "ru": "Язык"
+  },
+  "Device language": {
+    "tr": "Telefon dili",
+    "ru": "Язык устройства"
+  },
+  "Create QR code": {
+    "tr": "QR kod oluştur",
+    "ru": "Создать QR-код"
+  },
+  "Text or link to PNG": {
+    "tr": "Metin veya bağlantıdan PNG",
+    "ru": "Текст или ссылка в PNG"
+  },
+  "New document": {
+    "tr": "Yeni belge",
+    "ru": "Новый документ"
+  },
+  "Type a PDF, DOCX or TXT": {
+    "tr": "Yazıdan PDF, DOCX veya TXT",
+    "ru": "Текст в PDF, DOCX или TXT"
+  },
+  "Text or link": {
+    "tr": "Metin veya bağlantı",
+    "ru": "Текст или ссылка"
+  },
+  "Text": {
+    "tr": "Metin",
+    "ru": "Текст"
+  },
+  "Sign": {
+    "tr": "İmzala",
+    "ru": "Подпись"
+  },
+  "Highlight": {
+    "tr": "Vurgula",
+    "ru": "Маркер"
+  },
+  "Undo": {
+    "tr": "Geri al",
+    "ru": "Отменить"
+  },
+  "Page numbers": {
+    "tr": "Sayfa numaraları",
+    "ru": "Номера страниц"
+  },
+  "Watermark": {
+    "tr": "Filigran",
+    "ru": "Водяной знак"
+  },
+  "Tap to place text. Drag to sign or highlight.": {
+    "tr": "Dokunarak metin yerleştir. İmza ve vurgu için sürükle.",
+    "ru": "Коснитесь для текста. Ведите пальцем для подписи или выделения."
+  },
+  "Enter text": {
+    "tr": "Yazınızı girin",
+    "ru": "Введите текст"
+  },
+  "Could not open PDF.": {
+    "tr": "PDF açılamadı.",
+    "ru": "Не удалось открыть PDF."
+  },
+  "Use again": {
+    "tr": "Tekrar kullan",
+    "ru": "Открыть снова"
+  },
+  "Previous page": {
+    "tr": "Önceki sayfa",
+    "ru": "Предыдущая страница"
+  },
+  "Next page": {
+    "tr": "Sonraki sayfa",
+    "ru": "Следующая страница"
+  },
+  "Color": {
+    "tr": "Renk",
+    "ru": "Цвет"
+  },
+  "Size": {
+    "tr": "Boyut",
+    "ru": "Размер"
+  }
+}

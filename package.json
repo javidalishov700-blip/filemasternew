@@ -1,5 +1,5 @@
 {
-  "name": "dosyivo",
+  "name": "filewing",
   "private": true,
   "type": "module",
   "scripts": {
@@ -26,6 +26,7 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
     "read-excel-file": "^9.3.29",
     "vite": "^8.4.4",
     "write-excel-file": "4.1.1"

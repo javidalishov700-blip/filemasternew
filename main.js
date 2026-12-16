@@ -1,6 +1,10 @@
+import { openEditor } from "./editor";
+let editor;
+import { t, lang } from "./i18n";
 import "@fontsource-variable/manrope";
 import {
   createIcons,
+  QrCode,
   House,
   History,
   Star,
@@ -34,6 +38,7 @@ import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { run, ext } from "./engine";
 const icons = {
+  QrCode,
   House,
   History,
   Star,
@@ -68,124 +73,151 @@ const pics = "jpg jpeg png webp bmp gif",
 const tools = [
   [
     "read",
-    "PDF’ten Word’e",
-    "DOCX veya TXT olarak kaydet",
+    t("PDF to Word"),
+    t("Save as DOCX or TXT"),
     "file-text",
     "PDF",
     pdf,
     "docx txt",
-    "Yalnızca seçilebilir metin aktarılır. Düzen ve görseller korunmaz.",
+    t("Only selectable text is copied. Layout and images are omitted."),
   ],
   [
     "image",
-    "Görsel dönüştür",
-    "JPG, PNG, WebP ve boyutlandırma",
+    t("Convert image"),
+    t("Resize or convert JPG, PNG and WebP"),
     "image",
-    "Görsel",
+    t("Images"),
     pics,
     "jpg png webp",
-    "Hareketli görsellerin tek karesi kullanılır.",
+    t("Animated files use a single frame."),
   ],
   [
     "link",
-    "Linkten indir",
-    "MP3 ve MP4 dosyalarını al",
+    t("Download media"),
+    t("Save MP3 and MP4 links"),
     "link",
-    "Medya",
+    t("Media"),
     "",
     "",
-    "Yalnızca izinli, doğrudan HTTPS dosya linkleri. Video platformu sayfaları desteklenmez.",
+    t(
+      "Use direct HTTPS links you have permission to download. Video platform pages are unsupported.",
+    ),
   ],
   [
     "merge",
-    "PDF birleştir",
-    "Birden çok PDF’i tek dosya yap",
+    t("Merge PDFs"),
+    t("Combine multiple documents"),
     "files",
     "PDF",
     pdf,
   ],
   [
     "doc",
-    "Word’den PDF’e",
-    "DOCX, TXT ve PDF dönüşümü",
+    t("Word to PDF"),
+    t("Convert DOCX and TXT files"),
     "file-text",
-    "Belge",
+    t("Docs"),
     "docx txt",
     "pdf docx txt",
-    "Metin aktarılır. Görseller ve sayfa düzeni korunmaz.",
+    t("Text only. Images and layout are omitted."),
   ],
   [
     "sound",
-    "Ses dönüştür",
-    "MP3, WAV veya videodan ses",
+    t("Convert audio"),
+    t("MP3, WAV or audio from video"),
     "music",
-    "Medya",
+    t("Media"),
     "mp3 wav m4a aac mp4 mov ogg",
     "mp3 wav",
-    "Cihazın çözebildiği kısa, ses içeren dosyalar için.",
+    t("Use short files with audio your device can decode."),
   ],
   [
     "edit",
-    "PDF düzenle",
-    "Ayır, sırala, döndür ve not ekle",
+    t("Edit PDF"),
+    t("Sign, highlight and reorder pages"),
     "file-pen-line",
     "PDF",
     pdf,
   ],
   [
     "photos",
-    "Görsellerden PDF",
-    "Fotoğrafları tek belgede topla",
+    t("Photos to PDF"),
+    t("Create a photo document"),
     "images",
-    "Görsel",
+    t("Images"),
     pics,
   ],
   [
     "table",
-    "Tablo dönüştür",
-    "Excel, CSV ve JSON",
+    t("Convert tables"),
+    t("Excel, CSV and JSON"),
     "file-spreadsheet",
-    "Belge",
+    t("Docs"),
     "xlsx csv json",
     "xlsx csv json",
-    "İlk sayfanın verileri aktarılır. JSON için satır dizileri kullanın.",
+    t("First worksheet only. Use an array of rows for JSON."),
   ],
   [
     "compress",
-    "PDF sıkıştır",
-    "Sayfaları düşük boyutta kaydet",
+    t("Compress PDF"),
+    t("Reduce page resolution"),
     "minimize-2",
     "PDF",
     pdf,
     "",
-    "Sayfalar görsele dönüşür. Metin seçimi ve bağlantılar kaybolur. Boyut artabilir.",
+    t(
+      "Pages become images. Links and text selection are lost. File size may increase.",
+    ),
   ],
   [
     "zip",
-    "ZIP oluştur",
-    "Dosyaları tek arşivde paketle",
+    t("Create ZIP"),
+    t("Bundle files in one archive"),
     "file-archive",
-    "Arşiv",
+    t("Archives"),
     "*",
   ],
   [
     "unzip",
-    "ZIP aç",
-    "Arşivden dosyaları çıkar",
+    t("Extract ZIP"),
+    t("Unpack archived files"),
     "archive-restore",
-    "Arşiv",
+    t("Archives"),
     "zip",
   ],
   [
     "raster",
-    "PDF’ten görsele",
-    "Sayfaları ZIP içinde al",
+    t("PDF to images"),
+    t("Export pages in a ZIP"),
     "file-image",
     "PDF",
     pdf,
     "jpg png",
   ],
+  [
+    "qr",
+    t("Create QR code"),
+    t("Text or link to PNG"),
+    "qr-code",
+    t("Images"),
+    "",
+  ],
+  [
+    "new",
+    t("New document"),
+    t("Type a PDF, DOCX or TXT"),
+    "file-pen-line",
+    t("Docs"),
+    "",
+    "pdf docx txt",
+  ],
 ];
+tools.unshift(
+  ...tools.splice(
+    tools.findIndex((row) => row[0] === "edit"),
+    1,
+  ),
+);
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   modal = $("dialog"),
@@ -199,15 +231,15 @@ const escape = (s) =>
 const size = (n) =>
   n < 1e6 ? Math.ceil(n / 1024) + " KB" : (n / 1e6).toFixed(1) + " MB";
 let tab = 0,
-  cat = "Tümü",
+  cat = t("All"),
   stars = JSON.parse(localStorage.stars || "[]"),
   files = [],
   active,
   busy = false,
   outputs = [];
-const tabs = ["Ana sayfa", "Favoriler", "Dosyalarım", "Ayarlar"];
+const tabs = [t("Home"), t("Favorites"), t("My files"), t("Settings")];
 const star = (id) =>
-  '<button aria-label="Favori" class="star ' +
+  `<button aria-label="${t("Favorite")}" class="star ` +
   (stars.includes(id) ? "on" : "") +
   '" data-star="' +
   id +
@@ -215,27 +247,27 @@ const star = (id) =>
   ic("star") +
   "</button>";
 function cards() {
-  const q = $("#search").value.toLocaleLowerCase("tr");
+  const q = $("#search").value.toLocaleLowerCase(lang);
   $("#grid").innerHTML =
     tools
       .map(([id, title, desc, icon, group], i) =>
         (tab === 1 && !stars.includes(id)) ||
-        (cat !== "Tümü" && group !== cat) ||
-        !(title + " " + desc + " " + group).toLocaleLowerCase("tr").includes(q)
+        (cat !== t("All") && group !== cat) ||
+        !(title + " " + desc + " " + group).toLocaleLowerCase(lang).includes(q)
           ? ""
           : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${ic(icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`,
       )
       .join("") ||
     '<p class="empty">' +
       (tab === 1 && !stars.length
-        ? "Araçları yıldızla işaretleyerek buraya ekleyin."
-        : "Eşleşen araç yok.") +
+        ? t("Star a tool to add it here.")
+        : t("No matching tools.")) +
       "</p>";
   draw();
 }
 function home() {
   nav.innerHTML =
-    '<div class="brand"><img src="/logo.svg">Dosyivo</div>' +
+    '<div class="brand"><img src="/logo.svg">FileWing</div>' +
     tabs
       .map(
         (t, i) =>
@@ -251,26 +283,26 @@ function home() {
       .join("") +
     "<small>" +
     ic("shield-check") +
-    " Cihazda işlenir</small>";
+    ` ${t("Processed on device")}</small>`;
   main.innerHTML =
-    '<header><div class="brand"><img src="/logo.svg">Dosyivo</div><h1>' +
-    (tab ? tabs[tab] : "Dosya araçları") +
+    '<header><div class="brand"><img src="/logo.svg">FileWing</div><h1>' +
+    (tab ? tabs[tab] : t("File tools")) +
     "</h1>" +
     (tab < 2
       ? '<label class="search">' +
         ic("search") +
-        '<input type="search" id="search" placeholder="Araç ara…" aria-label="Araç ara"></label>'
+        `<input type="search" id="search" placeholder="${t("Search tools…")}" aria-label="${t("Search tools")}"></label>`
       : "") +
     "</header>";
   if (tab < 2) {
     main.innerHTML +=
       (tab
         ? ""
-        : `<section><div><h2>Her dosya, tek yerde.</h2><p>Dosyanı seç, sana uygun araçları gösterelim.</p><button data-id="auto">${ic("plus")} Dosya seç</button></div><img src="/art.svg"></section>`) +
+        : `<section><div><h2>${t("One place for every file.")}</h2><p>${t("Pick a file to see what you can do with it.")}</p><button data-id="auto">${ic("plus")} ${t("Choose file")}</button></div><img src="/art.svg"></section>`) +
       "<h3>" +
-      (tab ? "Favoriler" : "Tüm araçlar") +
+      (tab ? t("Favorites") : t("All tools")) +
       '</h3><div class="chips">' +
-      ["Tümü", "PDF", "Görsel", "Belge", "Medya", "Arşiv"]
+      [t("All"), "PDF", t("Images"), t("Docs"), t("Media"), t("Archives")]
         .map(
           (c) =>
             '<button data-cat="' +
@@ -286,28 +318,32 @@ function home() {
     $("#search").oninput = cards;
     cards();
   } else if (tab === 2) {
-    main.innerHTML +=
-      '<h3>Dosyalarım</h3><p>Son 10 çıktı bu cihazda tutulur. Kalıcı bir kopya için dışa aktarın.</p><div id="recent"></div>';
+    main.innerHTML += `<h3>${t("My files")}</h3><p>${t("Up to 10 recent files are kept here. Export a copy to keep it permanently.")}</p><div id="recent"></div>`;
     recent();
   } else
     main.innerHTML +=
-      '<h3>Ayarlar</h3><article class="settings"><label><input type="checkbox" id="keep" ' +
+      `<h3>${t("Settings")}</h3><article class="settings"><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      '> Son çıktıları cihazda sakla</label><button id="clear">Kaydedilen çıktıları sil</button><h3>Gizlilik</h3><p>Dosyalar cihazınızda işlenir. Linkten indirme sırasında ilgili sunucu IP adresinizi ve istediğiniz adresi görür. Reklam ve takip yoktur.</p><small>Dosyivo · 1.0</small></article>';
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. When downloading, the host sees your IP and the requested URL. No ads or tracking.")}</p><small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
+    $("#language").value = localStorage.language || "";
+    $("#language").onchange = (e) => {
+      localStorage.language = e.target.value;
+      location.reload();
+    };
     $("#keep").onchange = (e) =>
       (localStorage.keep = e.target.checked ? "yes" : "no");
     $("#clear").onclick = async (e) => {
-      if (confirm("Tüm yerel çıktılar silinsin mi?")) {
+      if (confirm(t("Delete all saved files?"))) {
         for (const [k] of await entries()) await del(k);
-        e.target.textContent = "Silindi";
+        e.target.textContent = t("Deleted");
       }
     };
   }
   draw();
 }
 const row = (o, k, history = false) =>
-  `<div class="row">${ic("file-text")}<span>${escape(o.name)}<small>${size(o.blob.size)}</small></span><button aria-label="Dışa aktar" data-save="${k}">${ic("download")}</button>${history ? '<button aria-label="Sil" data-del="' + k + '">' + ic("trash-2") + "</button>" : ""}</div>`;
+  `<div class="row">${ic("file-text")}<span>${escape(o.name)}<small>${size(o.blob.size)}</small></span><button aria-label="${t("Export")}" data-save="${k}">${ic("download")}</button>${history ? `<button aria-label="${t("Use again")}" data-reuse="${k}">${ic("arrow-up-right")}</button><button aria-label="${t("Delete")}" data-del="` + k + '">' + ic("trash-2") + "</button>" : ""}</div>`;
 async function recent() {
   const items = await entries();
   if ($("#recent"))
@@ -315,7 +351,7 @@ async function recent() {
       items
         .reverse()
         .map(([k, o]) => row(o, k, true))
-        .join("") || "<p>Henüz dosya yok.</p>";
+        .join("") || `<p>${t("No files yet.")}</p>`;
   draw();
 }
 async function save({ name, blob }) {
@@ -348,15 +384,21 @@ async function save({ name, blob }) {
 }
 function show(html) {
   modal.innerHTML =
-    '<button aria-label="Kapat" id="close">' + ic("x") + "</button>" + html;
+    `<button aria-label="${t("Close")}" id="close">` +
+    ic("x") +
+    "</button>" +
+    html;
   if (!modal.open) modal.showModal();
   draw();
 }
 function form(id) {
+  editor?.destroy();
+  editor = null;
+  modal.classList.toggle("editing", id === "edit" && !!files.length);
   active = id;
   const [, title, , , group, types, formats, hint] = tools.find(
     (t) => t[0] === id,
-  ) || ["", "Dosya seç", "", "", "", "*"];
+  ) || ["", t("Choose file"), "", "", "", "*"];
   const multi = ["zip", "merge", "photos"].includes(id);
   const select = (label, name, opts) =>
     "<label>" +
@@ -384,17 +426,19 @@ function form(id) {
     "<h2>" +
       title +
       "</h2><form>" +
-      (id === "link"
-        ? '<label>Medya bağlantısı<input required name="url" type="url" placeholder="https://…"></label>'
-        : '<label class="upload">' +
-          ic("folder-open") +
-          (files.length ? "Seçimi değiştir" : "Dosya seç") +
-          '<input hidden type="file" ' +
-          (multi ? "multiple" : "") +
-          (types === "*"
-            ? ""
-            : ' accept=".' + types.split(" ").join(",.") + '"') +
-          "></label>") +
+      (["new", "qr"].includes(id)
+        ? `<label>${t(id === "qr" ? "Text or link" : "Text")}<textarea name="content" required maxlength="${id === "qr" ? 500 : 50000}" rows="6"></textarea></label>`
+        : id === "link"
+          ? `<label>${t("Media link")}<input required name="url" type="url" placeholder="https://…"></label>`
+          : '<label class="upload">' +
+            ic("folder-open") +
+            (files.length ? t("Change selection") : t("Choose file")) +
+            '<input hidden type="file" ' +
+            (multi ? "multiple" : "") +
+            (types === "*"
+              ? ""
+              : ' accept=".' + types.split(" ").join(",.") + '"') +
+            "></label>") +
       files
         .map((f) => "<p>" + escape(f.name) + " · " + size(f.size) + "</p>")
         .join("") +
@@ -414,35 +458,37 @@ function form(id) {
             )
             .join("")
         : "") +
-      (formats ? select("Çıktı", "to", opts) : "") +
+      (formats ? select(t("Output"), "to", opts) : "") +
       (id === "edit"
-        ? '<label>Sayfalar · boşsa tümü<input name="pages" placeholder="3,1,2"></label>' +
-          select("Saat yönünde döndür (°)", "angle", [
+        ? `<div id="editor"></div><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="3,1,2"></label>` +
+          select(t("Rotate clockwise (°)"), "angle", [
             "0",
             "90",
             "180",
             "270",
           ]) +
-          '<label>Sayfa altı notu<input name="note" maxlength="90"></label>'
+          `<label>${t("Footer note")}<input name="note" maxlength="90"></label><label>${t("Watermark")}<input name="watermark" maxlength="45"></label><label><input style="width:auto;display:inline" type="checkbox" name="numbers"> ${t("Page numbers")}</label>`
         : "") +
       (id === "image"
-        ? select("Uzun kenar sınırı (px)", "width", [
+        ? select(t("Longest side (px)"), "width", [
             "4096",
             "1920",
             "1280",
             "800",
-          ]) + select("Kayıplı kalite (%)", "quality", ["90", "75", "50"])
+          ]) + select(t("Lossy quality (%)"), "quality", ["90", "75", "50"])
         : "") +
       (hint ? "<p>" + hint + "</p>" : "") +
       '<p id="error"></p>' +
       (id === "auto"
         ? ""
         : '<button class="primary">' +
-          (id === "link" ? "İndir" : "Başlat") +
+          (id === "link" ? t("Download") : t("Start")) +
           ic("arrow-up-right") +
           "</button>") +
       "</form>",
   );
+  if (id === "edit" && files.length && files[0].size <= 100e6)
+    editor = openEditor($("#editor"), files[0]);
   const picker = $("[type=file]");
   if (picker)
     picker.onchange = () => {
@@ -459,27 +505,27 @@ async function submit(e) {
   const btn = $(".primary");
   busy = true;
   btn.disabled = true;
-  btn.textContent = "İşleniyor…";
+  btn.textContent = t("Processing…");
   $("#close").disabled = true;
   try {
-    if (!files.length && active !== "link") throw Error("Dosya seçin.");
+    if (!files.length && !["new", "qr", "link"].includes(active))
+      throw Error(t("Choose a file."));
     if (active === "merge" && files.length < 2)
-      throw Error("En az iki PDF seçin.");
+      throw Error(t("Choose at least two PDFs."));
     const allowed = tools.find((t) => t[0] === active)[5];
     if (
       allowed !== "*" &&
       files.some((f) => !allowed.split(" ").includes(ext(f)))
     )
-      throw Error("Desteklenen biçimler • " + allowed);
+      throw Error(t("Supported formats • ") + allowed);
     if (files.reduce((n, f) => n + f.size, 0) > 100e6)
-      throw Error("Toplam seçim 100 MB altında olmalı.");
-    const r = await run(
-      active,
-      files,
-      Object.fromEntries(new FormData(e.target)),
-    );
+      throw Error(t("Select up to 100 MB in total."));
+    const r = await run(active, files, {
+      ...Object.fromEntries(new FormData(e.target)),
+      marks: editor?.marks,
+    });
     outputs = [r].flat();
-    if (!outputs.length) throw Error("Arşiv boş.");
+    if (!outputs.length) throw Error(t("Empty archive."));
     let warning = "";
     if (localStorage.keep !== "no")
       try {
@@ -488,18 +534,20 @@ async function submit(e) {
           await set(now + i, o);
         for (const [k] of (await entries()).slice(0, -10)) await del(k);
       } catch {
-        warning = "Cihazda saklanamadı. Şimdi dışa aktarın.";
+        warning = t("Could not save locally. Export now.");
       }
+    editor?.destroy();
+    editor = null;
+    modal.classList.remove("editing");
     show(
-      "<h2>Dosyan hazır</h2><p>Dışa aktarmak için indirme simgesine dokun.</p>" +
+      `<h2>${t("Your file is ready")}</h2><p>${t("Tap the download icon to export.")}</p>` +
         warning +
         outputs.map((o, i) => row(o, i)).join(""),
     );
   } catch (err) {
-    $("#error").textContent =
-      err.message + " • Dosyayı veya bağlantıyı kontrol edin.";
+    $("#error").textContent = err.message + t(" • Check your file or link.");
     btn.disabled = false;
-    btn.textContent = "Tekrar dene";
+    btn.textContent = t("Try again");
     $("#close").disabled = false;
   } finally {
     busy = false;
@@ -509,6 +557,8 @@ modal.oncancel = (e) => {
   if (busy) e.preventDefault();
 };
 modal.onclose = () => {
+  editor?.destroy();
+  editor = null;
   files = [];
   outputs = [];
   modal.innerHTML = "";
@@ -520,7 +570,7 @@ document.onclick = async (e) => {
   if (b.id === "close") modal.close();
   if (d.tab) {
     tab = +d.tab;
-    cat = "Tümü";
+    cat = t("All");
     home();
     scrollTo(0, 0);
   }
@@ -544,6 +594,13 @@ document.onclick = async (e) => {
     if (d.id === "auto") $("[type=file]").click();
   }
   if (d.use) form(d.use);
+  if (d.reuse) {
+    const item = await get(+d.reuse);
+    if (item) {
+      files = [new File([item.blob], item.name)];
+      form("auto");
+    }
+  }
   if (d.del) {
     await del(+d.del);
     recent();

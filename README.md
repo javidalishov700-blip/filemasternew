@@ -1,12 +1,12 @@
-# Dosyivo — PDF ve Dosya Araçları
+# FileWing — PDF ve Dosya Araçları
 
-iOS 16+ için Türkçe Capacitor uygulaması. Sunucu ve reklam SDK'sı yoktur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
+iOS 16+ için İngilizce, Türkçe ve Rusça destekli Capacitor uygulaması. Sunucu ve reklam SDK'sı yoktur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
 
 ## Geliştirme
 
 Node 24 ile depo kökünde `npm ci`, ardından `npm run dev`. Üretim çıktısı ve iOS eşitlemesi için `npm run ios`. macOS üzerinde Xcode ile ios/App/App.xcodeproj dosyasını açın. Swift paketlerini Xcode çözer.
 
-Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` sonrasında `npx vite preview --port 4173 --strictPort` çalışırken ikinci terminalde `python tests/smoke.py` çalıştırın. Medya bağlantı testleri yerel olarak üretilen içerik ve taklit HTTPS yanıtları kullanır.
+Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` sonrasında `npx vite preview --port 4174 --strictPort` çalışırken ikinci terminalde `python tests/smoke.py` çalıştırın. Medya bağlantı testleri yerel olarak üretilen içerik ve taklit HTTPS yanıtları kullanır.
 
 ## Codemagic
 
@@ -21,3 +21,11 @@ Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` so
 - DOCX ve PDF arasında metin aktarılır. OCR, orijinal sayfa düzenini koruma, şifreli PDF ve var olan metni değiştirme desteklenmez. PDF düzenleme sayfa seçimi, sıra, döndürme ve alt not içerir. Sıkıştırma sayfaları görsele çevirir.
 - Excel ilk sayfa verilerini kullanır. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı akış sitelerini desteklemez.
 - Uygulama adının uygunluğunu, lisansları, gizlilik bildirimlerini, destek ve gizlilik URL'lerini, ekran görüntülerini ve mağaza açıklamasını yayın öncesinde tamamlayın.
+
+## FileWing
+
+Telefon diline göre en, tr veya ru seçilir. Diğer diller İngilizce açılır. Ayarlar ekranından değiştirilebilir. Çizim, vurgu ve eklenen metin sayfa üzerinde görsel bir katman olarak dışa aktarılır. İmza çizimi sertifikalı elektronik imza değildir.
+
+`tests/features.py` için PyMuPDF gerekir. Önizleme çalışırken `python tests/features.py` dil seçimini, QR üretimini, metinden PDF oluşturmayı, geçmişten tekrar açmayı ve PDF üzerine çizimi sınar.
+
+[Mağaza araştırması](docs/store.md) ile [üç dilde mağaza metinleri](fastlane/metadata) depodadır. Codemagic bu metinleri otomatik yayımlamaz. Uygulama adı değişirken imzalama kimliği ve Codemagic bağlantı adı korunmuştur.

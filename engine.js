@@ -1,3 +1,5 @@
+import { annotate } from "./marks";
+import { t, lang } from "./i18n";
 import { PDFDocument, degrees } from "pdf-lib";
 import { zipSync, unzipSync } from "fflate";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
@@ -14,7 +16,7 @@ const encode = (c, type = "jpg", q = 0.9) =>
       (b) =>
         b?.type === "image/" + (type === "jpg" ? "jpeg" : type)
           ? resolve(b)
-          : reject(Error("Cihaz bu çıktı biçimini desteklemiyor.")),
+          : reject(Error(t("Unsupported output format."))),
       "image/" + (type === "jpg" ? "jpeg" : type),
       q,
     ),
@@ -34,7 +36,7 @@ async function picture(f, max) {
     URL.revokeObjectURL(url);
   }
 }
-async function pdfReader(f) {
+export async function pdfReader(f) {
   const pdf = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdf.GlobalWorkerOptions.workerSrc = (
     await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")
@@ -42,10 +44,10 @@ async function pdfReader(f) {
   return pdf.getDocument({ data: await bytes(f), isEvalSupported: false })
     .promise;
 }
-async function render(page, scale) {
+export async function render(page, scale) {
   const v = page.getViewport({ scale }),
     c = canvas(v.width, v.height);
-  if (v.width * v.height > 16000000) fail("Sayfa çok büyük.");
+  if (v.width * v.height > 16000000) fail(t("Page too large."));
   await page.render({ viewport: v, canvasContext: c.getContext("2d") }).promise;
   return c;
 }
@@ -172,41 +174,64 @@ async function audio(f, to) {
 async function download(url) {
   const u = new URL(url);
   if (u.protocol !== "https:" || u.username || u.password)
-    fail("Doğrudan HTTPS bağlantısı gerekli.");
+    fail(t("A direct HTTPS link is required."));
   let data;
   if (Capacitor.isNativePlatform()) {
     const r = await CapacitorHttp.get({
       url: u.href,
       responseType: "arraybuffer",
     });
-    if (r.status !== 200) fail("Bağlantı açılamadı.");
+    if (r.status !== 200) fail(t("Cannot open link."));
     data = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
   } else {
     const r = await fetch(u, { credentials: "omit" });
-    if (!r.ok) fail("Dosya alınamadı.");
+    if (!r.ok) fail(t("Download failed."));
     data = new Uint8Array(await r.arrayBuffer());
   }
   const sig = new TextDecoder().decode(data.slice(0, 12));
   if (sig.slice(4, 8) === "ftyp") return [data, "mp4"];
   if (sig.startsWith("ID3") || (data[0] === 255 && (data[1] & 224) === 224))
     return [data, "mp3"];
-  fail("Bağlantı doğrudan MP3 veya MP4 dosyasına gitmeli.");
+  fail(t("Link directly to an MP3 or MP4."));
 }
 export async function run(
   id,
   files,
-  { to, pages, angle, note, url, quality, width },
+  {
+    content,
+    marks,
+    watermark,
+    numbers,
+    to,
+    pages,
+    angle,
+    note,
+    url,
+    quality,
+    width,
+  },
 ) {
   const f = files[0],
     result = (data, suffix = to) => ({
-      name: (f?.name.replace(/\.[^.]+$/, "") || "Dosyivo") + "-yeni." + suffix,
+      name:
+        (f?.name.replace(/\.[^.]+$/, "") || "FileWing") + "-export." + suffix,
       blob: new Blob([data]),
     });
+  if (id === "new") return result(await textOutput(content, to));
+  if (id === "qr") {
+    const qr = (await import("qrcode")).default;
+    const c = await qr.toCanvas(content, {
+      width: 1024,
+      margin: 4,
+      errorCorrectionLevel: "M",
+    });
+    return result(await encode(c, "png"), "png");
+  }
   if (id === "link") return result(...(await download(url)));
   if (id === "zip") {
     const entries = Object.create(null);
     for (const file of files) {
-      if (entries[file.name]) fail("Aynı adlı dosyaları yeniden adlandırın.");
+      if (entries[file.name]) fail(t("Rename duplicate files."));
       entries[file.name] = await bytes(file);
     }
     return result(zipSync(entries), "zip");
@@ -215,7 +240,7 @@ export async function run(
     let size = 0;
     const entries = unzipSync(await bytes(f), {
       filter: (e) => {
-        if ((size += e.originalSize) > 100e6) fail("Arşiv çok büyük.");
+        if ((size += e.originalSize) > 100e6) fail(t("Archive too large."));
         return !e.name.endsWith("/");
       },
     });
@@ -270,7 +295,7 @@ export async function run(
         }
       }
       if (id === "read") {
-        if (!lines.join("").trim()) fail("Seçilebilir metin bulunamadı.");
+        if (!lines.join("").trim()) fail(t("No selectable text found."));
         return result(await textOutput(lines.join("\n"), to));
       }
       if (id === "raster") return result(zipSync(images, { level: 0 }), "zip");
@@ -291,9 +316,16 @@ export async function run(
           (i) => !Number.isInteger(i) || i < 0 || i >= source.getPageCount(),
         )
       )
-        fail("Sayfa numaralarını kontrol edin.");
-      for (const p of await out.copyPages(source, indices)) {
+        fail(t("Check the page numbers."));
+      for (const [i, p] of (await out.copyPages(source, indices)).entries()) {
         out.addPage(p);
+        await annotate(
+          out,
+          p,
+          marks?.get(indices[i] + 1),
+          watermark,
+          numbers ? i + 1 : null,
+        );
         if (+angle)
           p.setRotation(degrees((p.getRotation().angle + Number(angle)) % 360));
         if (note) {
