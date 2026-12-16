@@ -3,7 +3,9 @@ Convert files, sign a PDF and create a document on your device. Choose a file an
 • Rename a file before exporting. Open favorites from the home screen and pick up where you left off with your latest file.
 • Add text, draw a signature, highlight passages or watermark pages. Merge PDFs, change page order, rotate and extract pages.
 • Turn photos into a PDF or export pages as images. Convert and resize JPG, PNG and supported WebP images.
-• Move selectable PDF text into DOCX or TXT. Create a document from typed text and convert DOCX text to PDF. Text conversion does not reproduce page layouts or images. Scanned pages require OCR, which is not included.
+• Move selectable PDF text into DOCX or TXT. Create a document from typed text and convert DOCX text to PDF. Text conversion does not reproduce page layouts or images.
+• Scan pages to PDF, recognize text on supported iPhones and print photos, notes or documents via AirPrint.
+• Edit spreadsheet values without preserving formulas or formatting. Choose MP3 bitrate or MP4 resolution and compare estimated sizes after loading compatible media.
 • Convert spreadsheet data, create or extract ZIP archives, and make QR codes from text or links.
 • Convert short audio clips to MP3 or WAV and extract audio from supported videos. Download authorized media from direct HTTPS links only.
 

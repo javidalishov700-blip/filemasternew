@@ -3,7 +3,9 @@ Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlen
 • Dosya adını dışa aktarmadan önce değiştir. Favorilerini ana ekrandan aç ve son dosyanla çalışmaya devam et.
 • PDF sayfalarına yazı ekle, imza çiz, satırları vurgula ve filigran yerleştir. PDF belgelerini birleştir, sayfaları ayır, sırala veya döndür.
 • Fotoğrafları PDF yap veya PDF sayfalarını görsele dönüştür. JPG, PNG ve desteklenen WebP görsellerini boyutlandır.
-• PDF içindeki seçilebilir metni DOCX veya TXT olarak kaydet. Yazıdan yeni belge oluştur veya DOCX metnini PDF yap. Metin dönüşümlerinde sayfa düzeni ve görseller korunmaz. Taranmış belgeler için OCR desteği yoktur.
+• PDF içindeki seçilebilir metni DOCX veya TXT olarak kaydet. Yazıdan yeni belge oluştur veya DOCX metnini PDF yap. Metin dönüşümlerinde sayfa düzeni ve görseller korunmaz.
+• PDF tara, desteklenen iPhone modellerinde metin tanıma kullan ve AirPrint ile fotoğraf, not ve belge yazdır.
+• Formülleri ve biçimlendirmeyi korumadan tablo değerlerini düzenle. Desteklenen dosyalar yüklendikten sonra MP3 ses kalitesini veya MP4 çözünürlüğünü seç ve tahmini boyutları karşılaştır.
 • Tablo verilerini dönüştür, ZIP arşivi oluştur veya aç, bağlantılardan ve metinlerden QR kod üret.
 • Kısa ses dosyalarını MP3 veya WAV yap, desteklenen videolardan ses çıkar. İndirme aracı yalnızca izinli doğrudan HTTPS dosya bağlantıları içindir.
 

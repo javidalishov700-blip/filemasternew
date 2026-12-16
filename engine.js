@@ -10,7 +10,7 @@ const fail = (m) => {
 const bytes = async (f) => new Uint8Array(await f.arrayBuffer());
 const canvas = (w, h) =>
   Object.assign(document.createElement("canvas"), { width: w, height: h });
-const encode = (c, type = "jpg", q = 0.9) =>
+export const encode = (c, type = "jpg", q = 0.9) =>
   new Promise((resolve, reject) =>
     c.toBlob(
       (b) =>
@@ -21,7 +21,7 @@ const encode = (c, type = "jpg", q = 0.9) =>
       q,
     ),
   );
-async function picture(f, max) {
+export async function picture(f, max) {
   const img = new Image(),
     url = URL.createObjectURL(f);
   try {
@@ -118,7 +118,7 @@ async function table(f, to) {
     ? JSON.stringify(data, null, 2)
     : Papa.unparse(data, { escapeFormulae: true });
 }
-async function audio(f, to) {
+async function audio(f, to, bitrate = 192) {
   const context = new AudioContext({ sampleRate: 44100 });
   try {
     const a = await context.decodeAudioData(await f.arrayBuffer()),
@@ -131,7 +131,7 @@ async function audio(f, to) {
     );
     if (to === "mp3") {
       const { Mp3Encoder } = await import("@breezystack/lamejs"),
-        encoder = new Mp3Encoder(channels, a.sampleRate, 192),
+        encoder = new Mp3Encoder(channels, a.sampleRate, Number(bitrate)),
         chunks = [];
       for (let i = 0; i < a.length; i += 1152)
         chunks.push(
@@ -208,6 +208,8 @@ export async function run(
     note,
     url,
     quality,
+    bitrate,
+    readScan,
     width,
   },
 ) {
@@ -249,7 +251,7 @@ export async function run(
       blob: new Blob([data]),
     }));
   }
-  if (id === "sound") return result(await audio(f, to));
+  if (id === "sound") return result(await audio(f, to, bitrate));
   if (id === "table") return result(await table(f, to));
   if (id === "doc") {
     const text =
@@ -280,13 +282,13 @@ export async function run(
     try {
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
-        if (id === "read")
-          lines.push(
-            (await page.getTextContent()).items
-              .map((x) => x.str + (x.hasEOL ? "\n" : " "))
-              .join(""),
-          );
-        else {
+        if (id === "read") {
+          let text = (await page.getTextContent()).items
+            .map((x) => x.str + (x.hasEOL ? "\n" : " "))
+            .join("");
+          if (!text.trim() && readScan) text = await readScan(page);
+          lines.push(text);
+        } else {
           const c = await render(page, id === "compress" ? 1.35 : 2);
           if (id === "raster")
             images[i + "." + to] = await bytes(await encode(c, to));

@@ -1,3 +1,17 @@
+import { workbook } from "./workbook";
+import {
+  readScan,
+  scanControls,
+  connectCamera,
+  scanPages,
+  printerControls,
+  bindPrinter,
+  printFiles,
+  printable,
+  native,
+} from "./paper";
+import { mediaControls, bindMedia, resizeVideo, mb } from "./media";
+let sheetEditor;
 import { safeName, splitName, renamed } from "./filenames";
 import { preview, canPreview, release } from "./preview";
 import { openEditor } from "./editor";
@@ -11,6 +25,9 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
+  ScanLine,
+  Printer,
+  Film,
   QrCode,
   House,
   History,
@@ -50,6 +67,9 @@ const icons = {
   ArrowUp,
   ArrowDown,
   Sparkles,
+  ScanLine,
+  Printer,
+  Film,
   QrCode,
   House,
   History,
@@ -153,7 +173,7 @@ const tools = [
   ],
   [
     "photos",
-    t("Photos to PDF"),
+    t("JPG to PDF"),
     t("Create a photo document"),
     "images",
     t("Images"),
@@ -216,11 +236,11 @@ const tools = [
   ],
   [
     "new",
-    t("New document"),
+    t("Notes & documents"),
     t("Type a PDF, DOCX or TXT"),
     "file-pen-line",
     t("Docs"),
-    "",
+    "txt",
     "pdf docx txt",
   ],
 ];
@@ -232,6 +252,47 @@ tools.push([
   t("Docs"),
   "*",
 ]);
+tools.splice(
+  2,
+  0,
+  [
+    "scan",
+    t("Scan document"),
+    t("Camera or photos to PDF"),
+    "scan-line",
+    "PDF",
+    pics,
+  ],
+  [
+    "sheet",
+    t("Excel editor"),
+    t("Edit XLSX and CSV cells"),
+    "file-spreadsheet",
+    t("Docs"),
+    "xlsx csv",
+    "xlsx csv",
+  ],
+  [
+    "print",
+    t("Print & setup"),
+    t("Photos, documents and notes"),
+    "printer",
+    t("Docs"),
+    printable,
+    "",
+    t("DOCX prints as plain text."),
+  ],
+  [
+    "video",
+    t("MP4 quality"),
+    t("Resolution and estimated size"),
+    "film",
+    t("Media"),
+    "mp4",
+    "",
+    t("Presets fit within the selected size. Actual MB may vary."),
+  ],
+);
 tools.unshift(
   ...tools.splice(
     tools.findIndex((row) => row[0] === "edit"),
@@ -267,6 +328,10 @@ const star = (id) =>
   ic("star") +
   "</button>";
 const shortNames = {
+  scan: "Scan",
+  sheet: "Excel",
+  print: "Print",
+  video: "MP4",
   edit: "Edit PDF",
   read: "PDF → Word",
   image: "Image",
@@ -285,7 +350,7 @@ const shortNames = {
   rename: "Rename",
 };
 function shortcuts() {
-  const ids = [...new Set([...stars, "edit", "image", "link", "new"])]
+  const ids = [...new Set([...stars, "scan", "edit", "sheet", "print"])]
     .filter((id) => tools.some((tool) => tool[0] === id))
     .slice(0, 4);
   return ids
@@ -296,6 +361,11 @@ function shortcuts() {
     .join("");
 }
 const aliases = {
+  scan: "scanner scan belge tara kamera ocr сканер",
+  sheet: "excel tablo düzenle hesap xlsx spreadsheet",
+  print:
+    "airprint setup printer yazıcı print photo print text belge yazdır печать",
+  video: "mp4 video çözünürlük compress resize",
   edit: "signature sign split rotate stamp watermark highlight draw annotate reorder imza ayır sayfa döndür filigran not подпись разделить повернуть текст",
   merge: "combine join birleştirme объединить",
   image: "photo resize compress küçült fotoğraf boyut сжать фото",
@@ -433,9 +503,11 @@ function action(key, k, icon, label) {
 }
 function row(o, k, history = false) {
   return `<article class="row">
- <div class="filename">${ic("file-text")}<span>${escape(o.name)}<small>${size(o.blob.size)}</small></span>${action("rename", k, "pencil", "Rename")}</div>
+ <div class="filename">${ic("file-text")}<span>${escape(o.name)}<small>${["mp3", "mp4"].includes(ext(o)) ? mb(o.blob.size) : size(o.blob.size)}</small></span>${action("rename", k, "pencil", "Rename")}</div>
  <div class="actions">
  ${canPreview(o) ? action("preview", k, "eye", "Preview") : ""}
+ ${printable.split(" ").includes(ext(o)) ? action("print", k, "printer", "Print") : ""}
+ ${["mp3", "mp4"].includes(ext(o)) ? action("quality", k, "settings-2", "Quality") : ""}
  ${history ? action("del", k, "trash-2", "Delete") : ""}
  ${history || outputs.length > 1 ? action("reuse", k, "arrow-up-right", "Use again") : ""}
  <button class="export" aria-label="${t("Export")}" data-save="${k}">${ic("download")}${t("Export")}</button></div>
@@ -544,15 +616,28 @@ function show(html) {
   if (!modal.open) modal.showModal();
   draw();
 }
+function openQuality(o) {
+  files = [
+    new File([o.blob], o.name, {
+      type: ext(o) === "mp4" ? "video/mp4" : "audio/mpeg",
+    }),
+  ];
+  outputs = [];
+  form(ext(o) === "mp4" ? "video" : "sound");
+}
 function form(id) {
   editor?.destroy();
   editor = null;
-  modal.classList.toggle("editing", id === "edit" && !!files.length);
+  sheetEditor = null;
+  modal.classList.toggle(
+    "editing",
+    id === "sheet" || (id === "edit" && !!files.length),
+  );
   active = id;
   const [, title, , , group, types, formats, hint] = tools.find(
     (t) => t[0] === id,
   ) || ["", t("Choose file"), "", "", "", "*"];
-  const multi = ["zip", "merge", "photos"].includes(id);
+  const multi = ["zip", "merge", "photos", "scan", "print"].includes(id);
   const select = (label, name, opts) =>
     "<label>" +
     label +
@@ -579,6 +664,11 @@ function form(id) {
     "<h2>" +
       title +
       "</h2><form>" +
+      (id === "scan"
+        ? scanControls()
+        : id === "print"
+          ? printerControls()
+          : "") +
       (["new", "qr"].includes(id)
         ? `<label>${t(id === "qr" ? "Text or link" : "Text")}<textarea name="content" required maxlength="${id === "qr" ? 500 : 50000}" rows="6"></textarea></label>`
         : id === "link"
@@ -630,8 +720,19 @@ function form(id) {
             )
             .join("")
         : "") +
+      (id === "sheet" ? '<div id="sheet"></div>' : "") +
+      (id === "print"
+        ? `<button type="button" data-note="1">${t("Write a note")}</button>`
+        : "") +
+      (id === "new"
+        ? `<button type="button" id="printText">${ic("printer")}${t("Print note")}</button>`
+        : "") +
       (id === "rename" && files.length ? nameField(files[0].name) : "") +
+      (native && id === "read"
+        ? `<label><input type="checkbox" class="ocr" name="ocr" checked> ${t("OCR for scanned pages")}</label>`
+        : "") +
       (formats ? select(t("Output"), "to", opts) : "") +
+      (["sound", "video"].includes(id) ? mediaControls(id) : "") +
       (id === "edit"
         ? `<div id="editor"></div><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="1-3, 6, 5"></label>` +
           select(t("Rotate clockwise (°)"), "angle", [
@@ -650,12 +751,19 @@ function form(id) {
             "800",
           ]) + select(t("Lossy quality (%)"), "quality", ["90", "75", "50"])
         : "") +
+      (id === "link"
+        ? `<button type="button" id="inspect">${t("Load quality options")}</button>`
+        : "") +
       (hint ? "<p>" + hint + "</p>" : "") +
       '<p id="error"></p>' +
       (id === "auto"
         ? ""
         : '<button class="primary">' +
-          (id === "link" ? t("Download") : t("Start")) +
+          (id === "print"
+            ? t("Print options")
+            : id === "link"
+              ? t("Download")
+              : t("Start")) +
           ic("arrow-up-right") +
           "</button>") +
       "</form>",
@@ -669,17 +777,69 @@ function form(id) {
       }
     };
   }
-  const picker = $("[type=file]");
+  const root = modal.querySelector("form");
+  const picker = root.querySelector("[type=file]");
+  if (id === "new" && files.length) {
+    const text = root.elements.content;
+    text.disabled = true;
+    files[0]
+      .text()
+      .then((value) => {
+        text.value = value;
+        text.disabled = false;
+      })
+      .catch((err) => (root.querySelector("#error").textContent = err.message));
+  }
+  if (id === "scan")
+    connectCamera(root, (pages) => {
+      files.push(...pages);
+      form(id);
+    });
+  if (id === "sheet") sheetEditor = workbook($("#sheet"), files[0]);
+  if (id === "print") bindPrinter(root);
+  if (id === "video" || id === "sound") bindMedia(root, files[0]);
+  if (id === "new")
+    $("#printText").onclick = async () => {
+      if (!root.reportValidity()) return;
+      try {
+        await printFiles([new File([root.elements.content.value], "Note.txt")]);
+      } catch (e) {
+        $("#error").textContent = e.message;
+      }
+    };
+  if (id === "link")
+    $("#inspect").onclick = async (e) => {
+      if (!root.reportValidity()) return;
+      const btn = e.currentTarget;
+      root.querySelector(".primary").disabled = true;
+      btn.disabled = true;
+      btn.textContent = t("Processing…");
+      try {
+        const o = await run("link", [], { url: root.elements.url.value });
+        if (btn.isConnected) openQuality(o);
+      } catch (err) {
+        root.querySelector("#error").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        root.querySelector(".primary").disabled = false;
+        btn.textContent = t("Load quality options");
+      }
+    };
+
   if (picker)
     picker.onchange = () => {
       if (picker.files.length) {
         if (busy) return;
         if (
-          editor &&
-          [...editor.marks.values()].some((a) => a.length) &&
+          (sheetEditor?.dirty ||
+            (editor && [...editor.marks.values()].some((a) => a.length))) &&
           !confirm(t("Changes will be lost. Continue?"))
         )
           return;
+        if (id === "sheet" && picker.files[0].size > 10e6) {
+          $("#error").textContent = t("Choose a workbook under 10 MB.");
+          return;
+        }
         const options = new FormData(picker.form);
         files = multi ? [...files, ...picker.files] : [...picker.files];
         form(id);
@@ -693,13 +853,14 @@ function form(id) {
           )
             field.value = value;
         }
+        modal.querySelector("[name=to]")?.dispatchEvent(new Event("change"));
       }
     };
   $("form").onsubmit = submit;
 }
 async function submit(e) {
   e.preventDefault();
-  if (busy || active === "auto") return;
+  if (busy || active === "auto" || e.target.elements.content?.disabled) return;
   if (e.target.elements.content && !e.target.elements.content.value.trim()) {
     e.target.elements.content.value = "";
     e.target.reportValidity();
@@ -711,7 +872,7 @@ async function submit(e) {
   btn.textContent = t("Processing…");
   $("#close").disabled = true;
   try {
-    if (!files.length && !["new", "qr", "link"].includes(active))
+    if (!files.length && !["new", "qr", "link", "sheet"].includes(active))
       throw Error(t("Choose a file."));
     if (active === "merge" && files.length < 2)
       throw Error(t("Choose at least two PDFs."));
@@ -723,16 +884,42 @@ async function submit(e) {
       throw Error(t("Supported formats • ") + allowed);
     if (files.reduce((n, f) => n + f.size, 0) > 100e6)
       throw Error(t("Select up to 100 MB in total."));
+    const params = Object.fromEntries(new FormData(e.target));
+    e.target.inert = true;
+    if (active === "print") {
+      try {
+        await printFiles(files, e.submitter?.id === "direct");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("Print options");
+        $("#close").disabled = false;
+      }
+      return;
+    }
     const r =
-      active === "rename"
-        ? {
-            name: renamed(files[0].name, e.target.elements.filename.value),
-            blob: files[0],
-          }
-        : await run(active, files, {
-            ...Object.fromEntries(new FormData(e.target)),
-            marks: editor?.marks,
-          });
+      active === "sheet"
+        ? await sheetEditor.save(params.to)
+        : active === "scan"
+          ? await scanPages(files, params)
+          : active === "video"
+            ? await resizeVideo(
+                files[0],
+                Number(params.height),
+                (n) => (btn.textContent = n + "%"),
+              )
+            : active === "rename"
+              ? {
+                  name: renamed(
+                    files[0].name,
+                    e.target.elements.filename.value,
+                  ),
+                  blob: files[0],
+                }
+              : await run(active, files, {
+                  ...params,
+                  readScan: params.ocr && native ? readScan : null,
+                  marks: editor?.marks,
+                });
     outputs = [r].flat();
     if (!outputs.length) throw Error(t("Empty archive."));
     for (const o of outputs) o.name = safeName(o.name);
@@ -750,6 +937,7 @@ async function submit(e) {
     editor?.destroy();
     editor = null;
     modal.classList.remove("editing");
+    sheetEditor = null;
     results();
   } catch (err) {
     $("#error").textContent = err.message + t(" • Check your file or link.");
@@ -757,11 +945,14 @@ async function submit(e) {
     btn.textContent = t("Try again");
     $("#close").disabled = false;
   } finally {
+    e.target.inert = false;
     busy = false;
   }
 }
 function discard() {
-  const changed = editor && [...editor.marks.values()].some((a) => a.length);
+  const changed =
+    sheetEditor?.dirty ||
+    (editor && [...editor.marks.values()].some((a) => a.length));
   return (
     !(
       changed ||
@@ -779,6 +970,7 @@ modal.onclose = () => {
   editor?.destroy();
   editor = null;
   files = [];
+  sheetEditor = null;
   outputs = [];
   modal.innerHTML = "";
 };
@@ -828,7 +1020,11 @@ document.onclick = async (e) => {
     release(main);
     recent();
   }
-  const id = d.rename ?? d.preview ?? d.save ?? d.reuse;
+  if (d.note) {
+    files = [];
+    form("new");
+  }
+  const id = d.print ?? d.quality ?? d.rename ?? d.preview ?? d.save ?? d.reuse;
   if (id == null) return;
   try {
     const isResult = modal.contains(b);
@@ -838,6 +1034,8 @@ document.onclick = async (e) => {
       return;
     }
     const source = b.closest(".row");
+    if (d.print) await printFiles([new File([item.blob], item.name)]);
+    if (d.quality) openQuality(item);
     if (d.rename) renameItem(item, isResult ? item.key : +id, source);
     if (d.preview) {
       const target = source.querySelector(".preview");

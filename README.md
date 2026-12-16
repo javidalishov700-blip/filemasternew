@@ -18,8 +18,8 @@ Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` so
 ## Yayın öncesi
 
 - Fiziksel iPhone'da Dosyalar seçicisini, paylaşımı, gerçek HTTPS indirmelerini, uçak modunu, büyük belgelerde bellek kullanımını ve güvenli ekran alanlarını kontrol edin.
-- DOCX ve PDF arasında metin aktarılır. OCR, orijinal sayfa düzenini koruma, şifreli PDF ve var olan metni değiştirme desteklenmez. PDF düzenleme sayfa seçimi, sıra, döndürme ve alt not içerir. Sıkıştırma sayfaları görsele çevirir.
-- Excel ilk sayfa verilerini kullanır. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı akış sitelerini desteklemez.
+- DOCX ve PDF arasında metin aktarılır. Orijinal sayfa düzenini koruma, şifreli PDF ve var olan metni değiştirme desteklenmez. PDF düzenleme sayfa seçimi, sıra, döndürme ve alt not içerir. Sıkıştırma sayfaları görsele çevirir.
+- Tablo dönüştürücü ilk sayfayı kullanır. Excel düzenleyici birden fazla sayfayı destekler. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı akış sitelerini desteklemez.
 - Uygulama adının uygunluğunu, lisansları, gizlilik bildirimlerini, destek ve gizlilik URL'lerini, ekran görüntülerini ve mağaza açıklamasını yayın öncesinde tamamlayın.
 
 ## FileWing
@@ -37,3 +37,12 @@ Akıllı seçim, dosya uzantısına göre uygun araçları cihazda listeler. Ana
 Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyalarım bölümünden kayıtlı kopyanın adı da değiştirilebilir. Ayrı ad değiştirme aracı özgün dosyayı değiştirmeden bir kopya oluşturur. PDF düzenleyicide örneğin `1-3,6,5` veya `3-1` girilebilir.
 
 Üretim önizlemesi açıkken `python tests/workflow.py` ile ad değişikliği, geçmiş, çıktı ayarları, dosya sıralama ve PDF sayfa aralıklarını test edin. Test, Playwright ve PyMuPDF kullanır.
+
+## Tarama, ofis ve medya
+
+- iOS 16 ve üzerinde kamera için VisionKit, metin tanıma için Vision kullanılır. Tarayıcıda görüntü dosyalarından PDF oluşturulabilir. Bir tarama en fazla 20 sayfa içerir. OCR çıktısı düz metindir. PDF metin aktarımında seçilebilir metni olmayan sayfalarda iOS OCR kullanılabilir.
+- Yazıcı ve baskı ekranı AirPrint yazıcılarını seçer. Seçim oturum boyunca korunur. Doğrudan yazdırma bir kopya için onay ister. Sistem baskı ekranı kopya sayısı ve yazıcının desteklediği seçenekleri sunar. DOCX baskısı metin tabanlıdır.
+- XLSX ve CSV değer düzenleyicisi 10 MB ve sayfa başına 12.000 hücre ile sınırlıdır. XLSX çıktısı çalışma sayfalarını, CSV çıktısı açık sayfayı içerir. Formüller, biçimler ve grafikler korunmaz. Asıl dosyanın bir kopyasını saklayın.
+- Kalite seçimi için bağlantıdaki dosya önce cihaza alınır. MB tahmini süre ve hedef bit hızından hesaplanır. Kaynak ve cihaz kodekleri sonucu etkiler. iOS video ayarları en boy oranını koruyan üst sınırlardır. Büyük videolar bellek sınırlarına takılabilir.
+- Test için mevcut Python bağımlılıklarına Pillow ve openpyxl ekleyin. FFmpeg ve FFprobe gerekir. Önizleme çalışırken `python tests/office.py` ile XLSX, tarama filtreleri, baskıya hazırlanan sayfalar ve sesli MP4 ile MP3 çıktıları denetlenir.
+- iOS doğrulaması için Codemagic ios-check sonrasında TestFlight üzerinde kamera izni, tarama ve iptal, OCR, AirPrint yazıcı seçimi, onay ve iptal, gerçek baskı ve AVFoundation video çıktısını cihazda sınayın.

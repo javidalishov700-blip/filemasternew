@@ -598,5 +598,181 @@
   "Changes will be lost. Continue?": {
     "tr": "Değişiklikler kaybolacak. Devam edilsin mi?",
     "ru": "Изменения будут потеряны. Продолжить?"
+  },
+  "Scan": {
+    "tr": "Tara",
+    "ru": "Скан"
+  },
+  "Scan document": {
+    "tr": "Belge tara",
+    "ru": "Сканировать"
+  },
+  "Camera or photos to PDF": {
+    "tr": "Kamera veya fotoğraftan PDF",
+    "ru": "Камера или фото в PDF"
+  },
+  "Excel editor": {
+    "tr": "Excel düzenle",
+    "ru": "Редактор Excel"
+  },
+  "Edit XLSX and CSV cells": {
+    "tr": "XLSX ve CSV hücrelerini düzenle",
+    "ru": "Изменить ячейки XLSX и CSV"
+  },
+  "Print": {
+    "tr": "Yazdır",
+    "ru": "Печать"
+  },
+  "Print & setup": {
+    "tr": "Yazıcı ve baskı",
+    "ru": "Печать и настройка"
+  },
+  "Photos, documents and notes": {
+    "tr": "Fotoğraf, belge ve notlar",
+    "ru": "Фото, документы и заметки"
+  },
+  "DOCX prints as plain text.": {
+    "tr": "DOCX düz metin olarak yazdırılır.",
+    "ru": "DOCX печатается как простой текст."
+  },
+  "Notes & documents": {
+    "tr": "Notlar ve belgeler",
+    "ru": "Заметки и документы"
+  },
+  "JPG to PDF": {
+    "tr": "JPG’den PDF’e",
+    "ru": "JPG в PDF"
+  },
+  "Open camera": {
+    "tr": "Kamerayı aç",
+    "ru": "Открыть камеру"
+  },
+  "Add up to 20 pages, then arrange them below.": {
+    "tr": "En fazla 20 sayfa ekleyip aşağıda sıralayabilirsin.",
+    "ru": "Добавьте до 20 страниц и задайте порядок ниже."
+  },
+  "Scan mode": {
+    "tr": "Tarama modu",
+    "ru": "Режим сканирования"
+  },
+  "Grayscale": {
+    "tr": "Gri tonlama",
+    "ru": "Оттенки серого"
+  },
+  "Black and white": {
+    "tr": "Siyah beyaz",
+    "ru": "Чёрно-белый"
+  },
+  "Extract text (OCR)": {
+    "tr": "Metni çıkar (OCR)",
+    "ru": "Распознать текст (OCR)"
+  },
+  "Connect to the same Wi-Fi as your printer. Choose paper and copies in the print dialog.": {
+    "tr": "Yazıcıyla aynı Wi-Fi ağına bağlan. Kâğıt ve kopya sayısını yazdırma ekranında seç.",
+    "ru": "Подключитесь к сети Wi-Fi принтера. Бумагу и число копий выберите в окне печати."
+  },
+  "Choose AirPrint printer": {
+    "tr": "AirPrint yazıcı seç",
+    "ru": "Выбрать принтер AirPrint"
+  },
+  "Print to selected printer": {
+    "tr": "Seçilen yazıcıya gönder",
+    "ru": "Печать на выбранном принтере"
+  },
+  "Select only photos or only PDFs for batch printing.": {
+    "tr": "Toplu baskıda yalnızca fotoğrafları veya yalnızca PDF’leri seç.",
+    "ru": "Для пакетной печати выберите только фото или только PDF."
+  },
+  "Print one copy now?": {
+    "tr": "Şimdi bir kopya yazdırılsın mı?",
+    "ru": "Напечатать одну копию?"
+  },
+  "Write a note": {
+    "tr": "Not yaz",
+    "ru": "Написать заметку"
+  },
+  "Print note": {
+    "tr": "Notu yazdır",
+    "ru": "Печать заметки"
+  },
+  "Print options": {
+    "tr": "Yazdırma seçenekleri",
+    "ru": "Параметры печати"
+  },
+  "Edit values only. Formulas and formatting are not preserved. CSV saves the current sheet.": {
+    "tr": "Hücre değerleri düzenlenir. Formül ve biçimler korunmaz. CSV yalnızca açık sayfayı kaydeder.",
+    "ru": "Редактируются значения без формул и оформления. В CSV сохраняется текущий лист."
+  },
+  "Row": {
+    "tr": "Satır",
+    "ru": "Строка"
+  },
+  "Column": {
+    "tr": "Sütun",
+    "ru": "Столбец"
+  },
+  "Worksheet": {
+    "tr": "Sayfa",
+    "ru": "Лист"
+  },
+  "Sum": {
+    "tr": "Toplam",
+    "ru": "Сумма"
+  },
+  "Use a sheet with up to 12,000 cells.": {
+    "tr": "Sayfa başına en fazla 12.000 hücre desteklenir.",
+    "ru": "До 12 000 ячеек на лист."
+  },
+  "Choose a workbook under 10 MB.": {
+    "tr": "10 MB veya daha küçük bir tablo seç.",
+    "ru": "Выберите таблицу до 10 МБ."
+  },
+  "MP4 quality": {
+    "tr": "MP4 kalitesi",
+    "ru": "Качество MP4"
+  },
+  "Resolution and estimated size": {
+    "tr": "Çözünürlük ve tahmini boyut",
+    "ru": "Разрешение и размер"
+  },
+  "Presets fit within the selected size. Actual MB may vary.": {
+    "tr": "Video seçilen boyuta sığdırılır. Gerçek MB değeri değişebilir.",
+    "ru": "Видео вписывается в выбранный размер. Итоговый объём может отличаться."
+  },
+  "Resolution": {
+    "tr": "Çözünürlük",
+    "ru": "Разрешение"
+  },
+  "Audio quality": {
+    "tr": "Ses kalitesi",
+    "ru": "Качество звука"
+  },
+  "Quality": {
+    "tr": "Kalite",
+    "ru": "Качество"
+  },
+  "Original": {
+    "tr": "Orijinal",
+    "ru": "Оригинал"
+  },
+  "Estimated": {
+    "tr": "Tahmini",
+    "ru": "Оценка"
+  },
+  "No video track.": {
+    "tr": "Video kanalı bulunamadı.",
+    "ru": "Нет видеодорожки."
+  },
+  "Video encoding unavailable.": {
+    "tr": "Cihaz bu videoyu kodlayamıyor.",
+    "ru": "Кодирование видео недоступно."
+  },
+  "Load quality options": {
+    "tr": "Dosyayı al ve kalite seç",
+    "ru": "Загрузить файл и выбрать качество"
+  },
+  "OCR for scanned pages": {
+    "tr": "Taranan sayfalarda metni tanı (OCR)",
+    "ru": "Распознавать сканы (OCR)"
   }
 }

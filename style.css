@@ -888,3 +888,107 @@ body:has(dialog[open]) {
     right: -7%;
   }
 }
+[hidden] {
+  display: none !important;
+}
+.print-frame {
+  position: fixed;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.printer,
+#quality {
+  border-radius: 16px;
+  padding: 14px;
+  background: #f5f5ff;
+}
+.printer button {
+  width: 100%;
+  margin-top: 8px;
+  background: white;
+}
+#quality select {
+  background: white;
+}
+#quality output,
+.printer output,
+#sheet small {
+  display: block;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+#sheet {
+  min-width: 0;
+}
+.sheet {
+  max-height: 34dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  margin: 10px 0;
+  overscroll-behavior: contain;
+}
+.sheet table {
+  border-spacing: 0;
+}
+.sheet td {
+  padding: 0;
+  min-width: 34px;
+  text-align: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.sheet tr:first-child td,
+.sheet td:first-child {
+  color: #59548e;
+  background: #efedff;
+  font-weight: 700;
+  font-size: 13px;
+  position: sticky;
+  left: 0;
+}
+.sheet tr:first-child td {
+  height: 30px;
+  top: 0;
+  z-index: 1;
+}
+.sheet tr:first-child td:first-child {
+  z-index: 2;
+}
+.sheet input:not([hidden]) {
+  padding: 8px;
+  width: 120px;
+  border: 0;
+  margin: 0;
+  border-radius: 0;
+}
+.sheet input:focus {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+}
+.sheetbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sheetbar button {
+  font-size: 13px;
+  padding: 9px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+button:disabled {
+  opacity: 0.6;
+}
+form input.ocr:not([hidden]) {
+  display: inline-block;
+  width: auto;
+}
