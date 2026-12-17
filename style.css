@@ -1433,7 +1433,7 @@ body.banner main {
 .settings > details:not([hidden]) {display:block; padding-top:15px}
 .settings > :last-child {border:none}
 .settings select {margin:0 0 0 auto; width:auto; max-width:55%; font-size:16px}
-.settings #keep {order:1; margin-left:auto; width:22px; height:22px; accent-color:var(--purple)}
+.settings :is(#keep, #testAd) {order:1; margin-left:auto; width:22px; height:22px; accent-color:var(--purple)}
 /* Shared surfaces and format colors */
 :root {
   --purple:#394cce;
@@ -1480,16 +1480,16 @@ nav button.active {color:var(--purple)}
 nav button.active svg {fill:#e3e8ff}
 .settings, .print-center > button, .row {border-radius:16px}
 .settings select {border:none; background:#f4f6fa; color:var(--purple); padding:9px}
-.settings #keep {
+.settings :is(#keep, #testAd) {
   appearance:none; border:0; padding:0; border-radius:20px;
   width:44px; height:26px; flex:none; background:#c6ccda;
 }
-.settings #keep:checked {background:var(--purple)}
-.settings #keep:before {
+.settings :is(#keep, #testAd):checked {background:var(--purple)}
+.settings :is(#keep, #testAd):before {
   content:""; display:block; width:22px; height:22px; background:white;
   border-radius:50%; margin:2px; box-shadow:0 1px 3px #182c5050;
 }
-.settings #keep:checked:before {transform:translateX(18px)}
+.settings :is(#keep, #testAd):checked:before {transform:translateX(18px)}
 @media(max-width:1000px){
   nav [data-tab] svg, nav [data-tab="4"].active svg {
     margin:0; padding:0; width:23px; height:23px; background:none;
@@ -1523,3 +1523,9 @@ dialog form > p:empty {display:none}
   .desk button {font-size:13px}
   .desk button svg {flex:none}
 }
+
+.settings.ad-preview { margin-top: 14px; }
+.settings.ad-preview > label { font-weight: 700; }
+.settings.ad-preview > p { font-size: 14px; line-height: 1.45; }
+.settings.ad-preview > div:not([hidden]) { display: grid; gap: 8px; }
+.settings.ad-preview button { color: var(--purple); background: #f4f6fa; padding: 12px; text-align: left; min-height: 44px; }

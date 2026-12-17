@@ -228,17 +228,33 @@ public final class NoAdsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     deinit { updates?.cancel() }
 
+    // Check the installed app, never a purchase or a web preference.
+    private func isTestFlight() async -> Bool {
+        #if DEBUG || targetEnvironment(simulator)
+        return false
+        #else
+        guard Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") == nil else {
+            return false
+        }
+        if let result = try? await AppTransaction.shared, case .verified(let app) = result {
+            return app.environment == .sandbox
+        }
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+
     @objc func status(_ call: CAPPluginCall) {
         Task {
+            let testFlight = await isTestFlight()
             // StoreKit includes subscribers in billing grace period here.
             for await result in StoreKit.Transaction.currentEntitlements {
                 guard case .verified(let transaction) = result,
                       productIDs.values.contains(transaction.productID),
                       transaction.revocationDate == nil, !transaction.isUpgraded else { continue }
-                call.resolve(["active": true])
+                call.resolve(["active": true, "testFlight": testFlight])
                 return
             }
-            call.resolve(["active": false])
+            call.resolve(["active": false, "testFlight": testFlight])
         }
     }
 

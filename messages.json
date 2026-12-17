@@ -1,4 +1,12 @@
 {
+  "Ad test mode":{"tr":"Reklam test modu","ru":"Тест рекламы"},
+  "Google sample ads only. Your subscription stays unchanged. Leaving Settings ends the test.":{"tr":"Yalnızca Google test reklamları gösterilir. Aboneliğin değişmez. Ayarlardan çıkınca test biter.","ru":"Только тестовые объявления Google. Подписка не изменится. Тест завершится при выходе из настроек."},
+  "Show banner":{"tr":"Banner göster","ru":"Показать баннер"},
+  "Show interstitial":{"tr":"Geçiş reklamı göster","ru":"Показать межстраничную рекламу"},
+  "Test rewarded video without a reward":{"tr":"Ödüllü videoyu dene (ödül verilmez)","ru":"Проверить видео без начисления награды"},
+  "Loading test ad…":{"tr":"Test reklamı yükleniyor…","ru":"Загрузка тестовой рекламы…"},
+  "Test ad shown.":{"tr":"Test reklamı gösterildi.","ru":"Тестовая реклама показана."},
+  "Test ad unavailable or closed early.":{"tr":"Reklam yüklenemedi veya erken kapatıldı.","ru":"Объявление недоступно или закрыто досрочно."},
   "Choose photos":{"tr":"Fotoğraf seç","ru":"Выбрать фото"},
   "Save DOCX":{"tr":"DOCX kaydet","ru":"Сохранить DOCX"},
   "Create PDF":{"tr":"PDF oluştur","ru":"Создать PDF"},

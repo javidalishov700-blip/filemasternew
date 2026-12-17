@@ -45,6 +45,7 @@ export function membership(ads) {
     try {
       const result = await store.status();
       if (current !== revision) return;
+      ads.distribution(result.testFlight === true);
       active = typeof result.active === "boolean" ? result.active : null;
     } catch {
       if (current !== revision) return;
