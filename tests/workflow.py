@@ -73,6 +73,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         assert [x.get_text().strip() for x in pdf]==['two','one']
     p.click('.continue')
     p.click('[data-use=edit]')
+    p.click('.advanced summary')
     p.fill('[name=pages]','3-5')
     p.click('.primary')
     p.wait_for_selector('#error:not(:empty)')

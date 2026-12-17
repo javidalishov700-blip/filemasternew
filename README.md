@@ -18,15 +18,18 @@ Linux testinde Chromium, Python Playwright ve FFmpeg gerekir. `npm run build` so
 ## Yayın öncesi
 
 - Fiziksel iPhone'da Dosyalar seçicisini, paylaşımı, gerçek HTTPS indirmelerini, uçak modunu, büyük belgelerde bellek kullanımını ve güvenli ekran alanlarını kontrol edin.
-- DOCX ve PDF arasında metin aktarılır. Orijinal sayfa düzenini koruma, şifreli PDF ve var olan metni değiştirme desteklenmez. PDF düzenleme sayfa seçimi, sıra, döndürme ve alt not içerir. Sıkıştırma sayfaları görsele çevirir.
-- Tablo dönüştürücü ilk sayfayı kullanır. Excel düzenleyici birden fazla sayfayı destekler. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı akış sitelerini desteklemez.
+- DOCX ve PDF arasında metin aktarılır. Dönüşümde özgün sayfa düzeni korunmaz. Şifreli PDF desteklenmez. DOCX düzenleyici mevcut paragrafları değiştirir, karma biçimlerde yazı stili değişebilir.
+- PDF düzenleyicide seçilebilen metin ve görselleri değiştirin, taşıyın veya silin. Sayfa oklarının yanındaki ↻ yalnızca açık sayfayı döndürür. Taranmış sayfalar tek görsel olabilir. Yeni metin farklı bir yazı tipiyle yerleşebilir. Bu araç gizli bilgileri kalıcı olarak karartmak için tasarlanmamıştır. Sıkıştırma sayfaları görsele çevirir.
+- Tablo dönüştürücü ilk sayfayı kullanır. Excel düzenleyici birden fazla sayfayı destekler. Ses biçimleri cihaz kodeklerine bağlıdır. 100 MB yerel seçim sınırı vardır. Büyük arşivler ve uzun medya dosyaları bellek sınırlarını aşabilir. Link aracı doğrudan HTTPS dosyalarını destekler. YouTube bağlantısında kendi videonuzu YouTube Studio üzerinden indirip dosya olarak içe aktarabilirsiniz.
 - Uygulama adının uygunluğunu, lisansları, gizlilik bildirimlerini, destek ve gizlilik URL'lerini, ekran görüntülerini ve mağaza açıklamasını yayın öncesinde tamamlayın.
 
 ## FileWing
 
-Telefon diline göre en, tr veya ru seçilir. Diğer diller İngilizce açılır. Ayarlar ekranından değiştirilebilir. Çizim, vurgu ve eklenen metin sayfa üzerinde görsel bir katman olarak dışa aktarılır. İmza çizimi sertifikalı elektronik imza değildir.
+Telefon diline göre en, tr veya ru seçilir. Diğer diller İngilizce açılır. Ayarlar ekranından değiştirilebilir. Çizim ve vurgu görsel katman olarak, eklenen yazılar seçilebilir PDF metni olarak kaydedilir. İmza çizimi sertifikalı elektronik imza değildir.
 
 `tests/features.py` için PyMuPDF gerekir. Önizleme çalışırken `python tests/features.py` dil seçimini, QR üretimini, metinden PDF oluşturmayı, geçmişten tekrar açmayı ve PDF üzerine çizimi sınar.
+
+PDF nesneleri, bağlantı ve çift dokunma için `python tests/pdf_objects.py`, sayfa döndürme ve DOCX için `python tests/rotate_word.py` çalıştırın. Bu testler ayrıca PyMuPDF, Pillow ve python-docx kullanır.
 
 [Mağaza araştırması](docs/store.md) ile [üç dilde mağaza metinleri](fastlane/metadata) depodadır. Codemagic bu metinleri otomatik yayımlamaz. Uygulama adı değişirken imzalama kimliği ve Codemagic bağlantı adı korunmuştur.
 

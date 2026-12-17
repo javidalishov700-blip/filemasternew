@@ -171,10 +171,13 @@ async function audio(f, to, bitrate = 192) {
     await context.close();
   }
 }
+export const isYoutube = (host) =>
+  /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)\.?$/i.test(host);
 async function download(url) {
   const u = new URL(url);
   if (u.protocol !== "https:" || u.username || u.password)
     fail(t("A direct HTTPS link is required."));
+  if (isYoutube(u.hostname)) fail(t("Use YouTube Studio for your uploads."));
   let data;
   if (Capacitor.isNativePlatform()) {
     const r = await CapacitorHttp.get({
@@ -186,8 +189,11 @@ async function download(url) {
   } else {
     const r = await fetch(u, { credentials: "omit" });
     if (!r.ok) fail(t("Download failed."));
+    if (Number(r.headers.get("content-length")) > 1e8)
+      fail(t("Select up to 100 MB in total."));
     data = new Uint8Array(await r.arrayBuffer());
   }
+  if (data.length > 1e8) fail(t("Select up to 100 MB in total."));
   const sig = new TextDecoder().decode(data.slice(0, 12));
   if (sig.slice(4, 8) === "ftyp") return [data, "mp4"];
   if (sig.startsWith("ID3") || (data[0] === 255 && (data[1] & 224) === 224))
@@ -204,7 +210,7 @@ export async function run(
     numbers,
     to,
     pages,
-    angle,
+
     note,
     url,
     quality,
@@ -322,8 +328,11 @@ export async function run(
           watermark,
           numbers ? i + 1 : null,
         );
-        if (+angle)
-          p.setRotation(degrees((p.getRotation().angle + Number(angle)) % 360));
+        const turns =
+          marks?.get(indices[i] + 1)?.filter((o) => o.mode === "rotate")
+            .length || 0;
+        if (turns)
+          p.setRotation(degrees((p.getRotation().angle + 90 * turns) % 360));
         if (note) {
           const c = canvas(1200, 70),
             ctx = c.getContext("2d");

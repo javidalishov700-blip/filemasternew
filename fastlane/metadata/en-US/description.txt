@@ -1,5 +1,6 @@
 Convert files, sign a PDF and create a document on your device. Choose a file and FileWing shows compatible tools. No ads or account required.
 
+• Edit existing DOCX paragraphs. Change selectable text and replace images in supported PDFs.
 • Rename a file before exporting. Open favorites from the home screen and pick up where you left off with your latest file.
 • Add text, draw a signature, highlight passages or watermark pages. Merge PDFs, change page order, rotate and extract pages.
 • Turn photos into a PDF or export pages as images. Convert and resize JPG, PNG and supported WebP images.

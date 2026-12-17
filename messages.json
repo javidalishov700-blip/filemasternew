@@ -782,5 +782,145 @@
   "Print documents": {
     "tr": "Belge yazdır",
     "ru": "Печать документов"
+  },
+  "Could not edit this PDF.": {
+    "tr": "Bu PDF düzenlenemedi.",
+    "ru": "Не удалось изменить PDF."
+  },
+  "Edit text, photos and pages": {
+    "tr": "Yazı, fotoğraf ve sayfaları düzenle",
+    "ru": "Текст, фото и страницы"
+  },
+  "Select & edit": {
+    "tr": "Seç ve düzenle",
+    "ru": "Выбрать и изменить"
+  },
+  "Add text": {
+    "tr": "Yazı ekle",
+    "ru": "Добавить текст"
+  },
+  "Add image": {
+    "tr": "Fotoğraf ekle",
+    "ru": "Добавить фото"
+  },
+  "Replace image": {
+    "tr": "Fotoğrafı değiştir",
+    "ru": "Заменить фото"
+  },
+  "Choose image": {
+    "tr": "Fotoğraf seç",
+    "ru": "Выбрать фото"
+  },
+  "Redo": {
+    "tr": "Yinele",
+    "ru": "Повторить"
+  },
+  "Page objects": {
+    "tr": "Sayfadaki öğeler",
+    "ru": "Объекты страницы"
+  },
+  "Page settings": {
+    "tr": "Sayfa ayarları",
+    "ru": "Параметры страниц"
+  },
+  "Save PDF": {
+    "tr": "PDF’yi kaydet",
+    "ru": "Сохранить PDF"
+  },
+  "Select an outlined object. Scans may contain just one image.": {
+    "tr": "Çerçeveli yazıya veya resme dokun. Taranmış sayfa tek bir resim olabilir.",
+    "ru": "Коснитесь текста или фото в рамке. Скан может быть одним изображением."
+  },
+  "Drag to move. Edits apply immediately.": {
+    "tr": "Taşımak için sürükle. Düzenlemeler anında uygulanır.",
+    "ru": "Перетащите для перемещения. Изменения видны сразу."
+  },
+  "Choose an image, then tap the page.": {
+    "tr": "Fotoğraf seçip sayfada istediğin yere dokun.",
+    "ru": "Выберите фото и коснитесь страницы."
+  },
+  "Tap the page to place your image.": {
+    "tr": "Fotoğrafı yerleştirmek için sayfaya dokun.",
+    "ru": "Коснитесь страницы, чтобы вставить фото."
+  },
+  "Type text, then tap the page.": {
+    "tr": "Yazını girip sayfada istediğin yere dokun.",
+    "ru": "Введите текст и коснитесь страницы."
+  },
+  "Drag on the page to draw.": {
+    "tr": "Çizmek için sayfada parmağını sürükle.",
+    "ru": "Проведите пальцем по странице."
+  },
+  "Text is too long for the page.": {
+    "tr": "Metin sayfaya sığmadı. Yazıyı küçült veya kutuyu genişlet.",
+    "ru": "Текст не помещается. Уменьшите шрифт или увеличьте ширину."
+  },
+  "Replace this image before moving it.": {
+    "tr": "Bu fotoğrafı taşımadan önce değiştir.",
+    "ru": "Перед перемещением замените фото."
+  },
+  "Object editing unavailable. You can still add text and images.": {
+    "tr": "Öğeler düzenlenemiyor. Yeni yazı ve fotoğraf ekleyebilirsin.",
+    "ru": "Объекты недоступны. Можно добавить текст и фото."
+  },
+  "Width": {
+    "tr": "Genişlik",
+    "ru": "Ширина"
+  },
+  "Align": {
+    "tr": "Hizalama",
+    "ru": "Выравнивание"
+  },
+  "Left": {
+    "tr": "Sol",
+    "ru": "Слева"
+  },
+  "Right": {
+    "tr": "Sağ",
+    "ru": "Справа"
+  },
+  "Center": {
+    "tr": "Orta",
+    "ru": "По центру"
+  },
+  "For your uploads, open YouTube Studio, select Content, then ⋮ and Download. Import the saved MP4 below.": {
+    "tr": "Kendi videonu YouTube Studio’da İçerik → ⋮ → İndir ile kaydet. MP4’ü aşağıdan seç.",
+    "ru": "Сохраните своё видео в YouTube Studio через Контент → ⋮ → Скачать. Выберите MP4 ниже."
+  },
+  "Import video": {
+    "tr": "Video seç",
+    "ru": "Выбрать видео"
+  },
+  "Extract MP3": {
+    "tr": "MP3 olarak kaydet",
+    "ru": "Извлечь MP3"
+  },
+  "Use YouTube Studio for your uploads.": {
+    "tr": "Kendi videoların için YouTube Studio’yu kullan.",
+    "ru": "Используйте YouTube Studio для своих видео."
+  },
+  "Rotate page": {
+    "tr": "Sayfayı döndür",
+    "ru": "Повернуть страницу"
+  },
+  "Edit DOCX": {
+    "tr": "DOCX düzenle",
+    "ru": "Редактор DOCX"
+  },
+  "Edit Word paragraphs": {
+    "tr": "Word paragraflarını düzenle",
+    "ru": "Изменить абзацы Word"
+  },
+  "Edit text by paragraph. Changed text may use the surrounding style.": {
+    "tr": "Metni paragraf paragraf düzenle. Değişen yazı çevresindeki biçimi alabilir.",
+    "ru": "Правьте текст по абзацам. Изменения могут наследовать соседний стиль."
+  },
+  "Paragraph": {
+    "tr": "Paragraf",
+    "ru": "Абзац"
+  },
+  "Could not open DOCX.": {
+    "tr": "DOCX açılamadı.",
+    "ru": "Не удалось открыть DOCX."
   }
 }

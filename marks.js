@@ -1,29 +1,32 @@
+import { placeObjects, visible } from "./layout";
 export function paint(ctx, w, h, marks = []) {
   for (const { mode, color, size, text, points } of marks) {
     ctx.save();
     ctx.fillStyle = ctx.strokeStyle = color;
     const [x, y] = points[0];
-    if (mode === "text") {
-      ctx.font = (size * w) / 100 + "px sans-serif";
-      ctx.fillText(text, x * w, y * h, (1 - x) * w);
-    } else {
-      ctx.beginPath();
-      ctx.lineJoin = ctx.lineCap = "round";
-      ctx.lineWidth = (size * w) / 1000;
-      if (mode === "highlight") {
-        ctx.globalAlpha = 0.38;
-        ctx.lineWidth *= 10;
-      }
-      ctx.moveTo(x * w, y * h);
-      for (const [a, b] of points) ctx.lineTo(a * w, b * h);
-      ctx.stroke();
+    ctx.beginPath();
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.lineWidth = (size * w) / 1000;
+    if (mode === "highlight") {
+      ctx.globalAlpha = 0.38;
+      ctx.lineWidth *= 10;
     }
+    ctx.moveTo(x * w, y * h);
+    for (const [a, b] of points) ctx.lineTo(a * w, b * h);
+    ctx.stroke();
     ctx.restore();
   }
 }
 // Map the displayed page back to the unrotated PDF crop box.
 export async function annotate(doc, page, marks, watermark, number) {
-  if (!marks?.length && !watermark && !number) return;
+  const changes = visible(marks);
+  await placeObjects(
+    doc,
+    page,
+    changes.filter((o) => o.mode === "text" || o.mode === "image"),
+  );
+  marks = changes.filter((o) => o.mode === "sign" || o.mode === "highlight");
+  if (!marks.length && !watermark && !number) return;
   const box = page.getCropBox(),
     r = ((page.getRotation().angle % 360) + 360) % 360;
   const c = document.createElement("canvas"),

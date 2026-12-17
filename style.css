@@ -1047,3 +1047,193 @@ form input.ocr:not([hidden]) {
     box-shadow: 0 0 0 3px #e4dfff;
   }
 }
+/* Keep pinch zoom and scrolling, suppress the browser double-tap gesture. */
+html,
+body,
+main,
+nav,
+dialog,
+button,
+input,
+textarea,
+select,
+label,
+summary,
+a,
+.sheet,
+.chips,
+.preview {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body,
+button,
+nav {
+  user-select: none;
+  -webkit-user-select: none;
+}
+input,
+textarea,
+.preview pre,
+.filename,
+.selected {
+  user-select: text;
+  -webkit-user-select: text;
+}
+input,
+select,
+textarea,
+form textarea {
+  font-size: 16px;
+}
+#editor {
+  min-width: 0;
+}
+#editor .tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#editor .tools select {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+#editor select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#editor button {
+  padding: 9px 12px;
+  min-width: 36px;
+}
+#editor #deleteObject {
+  background: #fff0f1;
+  color: #a7213b;
+}
+#editor #replace {
+  margin: 8px 0;
+  width: 100%;
+}
+#help {
+  font-size: 13px;
+  margin-top: 9px;
+}
+#editor #widthBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#editor input[type="range"] {
+  padding: 0;
+  margin: 0;
+  accent-color: var(--purple);
+  height: 31px;
+}
+#editor .paper {
+  margin: 10px auto 0;
+  max-width: 100%;
+  background: #fff;
+}
+#editor .paper canvas + canvas {
+  touch-action: pinch-zoom;
+}
+dialog.editing {
+  max-height: 90dvh;
+}
+.advanced,
+#studio {
+  padding: 14px;
+  border-radius: 14px;
+  background: #f5f5ff;
+}
+.advanced summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--purple);
+}
+.advanced label {
+  display: block;
+  margin-top: 15px;
+}
+.advanced select,
+.advanced input {
+  background: white;
+}
+#studio a {
+  display: block;
+  font-weight: 700;
+  color: var(--purple);
+  margin: 12px 0;
+}
+#studio button {
+  background: var(--purple);
+  color: white;
+  width: 100%;
+}
+@media (max-width: 480px) {
+  #editor .toolbar {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #editor .toolbar button {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  dialog.editing {
+    padding: 16px 12px;
+  }
+  #editor .toolbar output {
+    font-size: 13px;
+  }
+}
+#editor .paper canvas,
+#editor .paper canvas + canvas {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform-origin: center;
+}
+#editor #turn {
+  font-size: 21px;
+  line-height: 1;
+  padding: 6px;
+}
+#word {
+  background: #f5f5fc;
+  border-radius: 12px;
+  padding: 8px;
+  max-height: 52dvh;
+  overflow: auto;
+}
+#word textarea {
+  background: white;
+  margin: 3px 0;
+  line-height: 1.4;
+  font-weight: 400;
+}
+dialog.editing form:has(> .selected) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+dialog.editing form:has(> .selected) > * {
+  grid-column: 1 / -1;
+}
+dialog.editing form:has(> .selected) > .upload {
+  grid-area: 1 / 2;
+  padding: 10px;
+  border: none;
+  font-size: 13px;
+}
+dialog.editing form:has(> .selected) > .selected {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+dialog.editing .selected span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#editor .paper {
+  overflow: hidden;
+}

@@ -9,7 +9,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.set_default_timeout(6000)
     p.goto('http://localhost:4174')
     p.wait_for_selector('.card')
-    assert p.locator('.card').count()==20
+    assert p.locator('.card').count()==21
     assert p.evaluate("document.body.scrollWidth <= innerWidth")
     p.screenshot(path=str(root/'screen.png'))
     def convert(tool,files,to=None):

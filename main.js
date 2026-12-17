@@ -1,3 +1,6 @@
+import { openWord } from "./word";
+let wordEditor;
+import { isYoutube } from "./engine";
 import { workbook } from "./workbook";
 import {
   readScan,
@@ -166,7 +169,7 @@ const tools = [
   [
     "edit",
     t("Edit PDF"),
-    t("Sign, highlight and reorder pages"),
+    t("Edit text, photos and pages"),
     "file-pen-line",
     "PDF",
     pdf,
@@ -293,6 +296,16 @@ tools.splice(
     t("Presets fit within the selected size. Actual MB may vary."),
   ],
 );
+tools.splice(3, 0, [
+  "word",
+  t("Edit DOCX"),
+  t("Edit Word paragraphs"),
+  "file-pen-line",
+  t("Docs"),
+  "docx",
+  "",
+  t("Edit text by paragraph. Changed text may use the surrounding style."),
+]);
 tools.unshift(
   ...tools.splice(
     tools.findIndex((row) => row[0] === "edit"),
@@ -334,6 +347,7 @@ const star = (id) =>
   ic("star") +
   "</button>";
 const shortNames = {
+  word: "DOCX",
   scan: "Scan",
   sheet: "Excel",
   print: "Print",
@@ -626,6 +640,36 @@ function show(html) {
   if (!modal.open) modal.showModal();
   draw();
 }
+function bindLinks(root) {
+  const url = root.elements.url;
+  function update() {
+    let host = "";
+    try {
+      host = new URL(url.value).hostname;
+    } catch {}
+    const youtube = isYoutube(host);
+    root.querySelector("#studio").hidden = !youtube;
+    for (const field of root.querySelectorAll("#inspect,.primary")) {
+      field.hidden = youtube;
+      field.disabled = youtube;
+    }
+    root.querySelector("#error").textContent = "";
+  }
+  url.oninput = update;
+  root.querySelector("#importClip").onclick = () => {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = ".mp4,.mov";
+    picker.onchange = () => {
+      const file = picker.files[0];
+      if (file) {
+        files = [file];
+        form(ext(file) === "mp4" ? "video" : "sound");
+      }
+    };
+    picker.click();
+  };
+}
 function openQuality(o) {
   files = [
     new File([o.blob], o.name, {
@@ -638,12 +682,13 @@ function openQuality(o) {
 let printKind;
 function form(id, kind) {
   printKind = kind;
+  wordEditor = null;
   editor?.destroy();
   editor = null;
   sheetEditor = null;
   modal.classList.toggle(
     "editing",
-    id === "sheet" || (id === "edit" && !!files.length),
+    id === "word" || id === "sheet" || (id === "edit" && !!files.length),
   );
   active = id;
   let [, title, , , group, types, formats, hint] = tools.find(
@@ -741,6 +786,7 @@ function form(id, kind) {
             )
             .join("")
         : "") +
+      (id === "word" && files.length ? '<div id="word"></div>' : "") +
       (id === "sheet" ? '<div id="sheet"></div>' : "") +
       (id === "print" && !kind
         ? `<button type="button" data-note="1">${t("Write a note")}</button>`
@@ -754,15 +800,9 @@ function form(id, kind) {
         : "") +
       (formats ? select(t("Output"), "to", opts) : "") +
       (["sound", "video"].includes(id) ? mediaControls(id) : "") +
-      (id === "edit"
-        ? `<div id="editor"></div><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="1-3, 6, 5"></label>` +
-          select(t("Rotate clockwise (°)"), "angle", [
-            "0",
-            "90",
-            "180",
-            "270",
-          ]) +
-          `<label>${t("Footer note")}<input name="note" maxlength="90"></label><label>${t("Watermark")}<input name="watermark" maxlength="45"></label><label><input style="width:auto;display:inline" type="checkbox" name="numbers"> ${t("Page numbers")}</label>`
+      (id === "edit" && files.length
+        ? `<div id="editor"></div><details class="advanced"><summary>${t("Page settings")}</summary><label>${t("Pages in order · blank for all")}<input name="pages" placeholder="1-3, 6, 5"></label>` +
+          `<label>${t("Footer note")}<input name="note" maxlength="90"></label><label>${t("Watermark")}<input name="watermark" maxlength="45"></label><label><input style="width:auto;display:inline" type="checkbox" name="numbers"> ${t("Page numbers")}</label></details>`
         : "") +
       (id === "image"
         ? select(t("Longest side (px)"), "width", [
@@ -772,31 +812,30 @@ function form(id, kind) {
             "800",
           ]) + select(t("Lossy quality (%)"), "quality", ["90", "75", "50"])
         : "") +
+      (id === "video" && files.length
+        ? `<button type="button" data-use="sound">${t("Extract MP3")}</button>`
+        : "") +
       (id === "link"
-        ? `<button type="button" id="inspect">${t("Load quality options")}</button>`
+        ? `<div id="studio" hidden><p>${t("For your uploads, open YouTube Studio, select Content, then ⋮ and Download. Import the saved MP4 below.")}</p><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio ↗</a><button type="button" id="importClip">${t("Import video")}</button></div><button type="button" id="inspect">${t("Load quality options")}</button>`
         : "") +
       (hint ? "<p>" + hint + "</p>" : "") +
       '<p id="error"></p>' +
-      (id === "auto"
+      (id === "auto" || (["word", "edit"].includes(id) && !files.length)
         ? ""
         : '<button class="primary">' +
-          (id === "print"
-            ? t("Print options")
-            : id === "link"
-              ? t("Download")
-              : t("Start")) +
+          (id === "edit"
+            ? t("Save PDF")
+            : id === "print"
+              ? t("Print options")
+              : id === "link"
+                ? t("Download")
+                : t("Start")) +
           ic("arrow-up-right") +
           "</button>") +
       "</form>",
   );
   if (id === "edit" && files.length && files[0].size <= 100e6) {
     editor = openEditor($("#editor"), files[0]);
-    $("#caption").onkeydown = (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        e.target.blur();
-      }
-    };
   }
   const root = modal.querySelector("form");
   const picker = root.querySelector("[type=file]");
@@ -816,6 +855,8 @@ function form(id, kind) {
       files.push(...pages);
       form(id, kind);
     });
+  if (id === "word" && files.length)
+    wordEditor = openWord($("#word"), files[0]);
   if (id === "sheet") sheetEditor = workbook($("#sheet"), files[0]);
   if (id === "print") bindPrinter(root);
   if (id === "video" || id === "sound") bindMedia(root, files[0]);
@@ -828,6 +869,7 @@ function form(id, kind) {
         $("#error").textContent = e.message;
       }
     };
+  if (id === "link") bindLinks(root);
   if (id === "link")
     $("#inspect").onclick = async (e) => {
       if (!root.reportValidity()) return;
@@ -852,7 +894,8 @@ function form(id, kind) {
       if (picker.files.length) {
         if (busy) return;
         if (
-          (sheetEditor?.dirty ||
+          (wordEditor?.dirty ||
+            sheetEditor?.dirty ||
             (editor && [...editor.marks.values()].some((a) => a.length))) &&
           !confirm(t("Changes will be lost. Continue?"))
         )
@@ -888,6 +931,7 @@ async function submit(e) {
     return;
   }
   const btn = $("dialog .primary");
+  if (!btn) return;
   busy = true;
   btn.disabled = true;
   btn.textContent = t("Processing…");
@@ -918,29 +962,31 @@ async function submit(e) {
       return;
     }
     const r =
-      active === "sheet"
-        ? await sheetEditor.save(params.to)
-        : active === "scan"
-          ? await scanPages(files, params)
-          : active === "video"
-            ? await resizeVideo(
-                files[0],
-                Number(params.height),
-                (n) => (btn.textContent = n + "%"),
-              )
-            : active === "rename"
-              ? {
-                  name: renamed(
-                    files[0].name,
-                    e.target.elements.filename.value,
-                  ),
-                  blob: files[0],
-                }
-              : await run(active, files, {
-                  ...params,
-                  readScan: params.ocr && native ? readScan : null,
-                  marks: editor?.marks,
-                });
+      active === "word"
+        ? await wordEditor.save()
+        : active === "sheet"
+          ? await sheetEditor.save(params.to)
+          : active === "scan"
+            ? await scanPages(files, params)
+            : active === "video"
+              ? await resizeVideo(
+                  files[0],
+                  Number(params.height),
+                  (n) => (btn.textContent = n + "%"),
+                )
+              : active === "rename"
+                ? {
+                    name: renamed(
+                      files[0].name,
+                      e.target.elements.filename.value,
+                    ),
+                    blob: files[0],
+                  }
+                : await run(active, editor ? [editor.source()] : files, {
+                    ...params,
+                    readScan: params.ocr && native ? readScan : null,
+                    marks: editor?.marks,
+                  });
     outputs = [r].flat();
     if (!outputs.length) throw Error(t("Empty archive."));
     for (const o of outputs) o.name = safeName(o.name);
@@ -959,6 +1005,7 @@ async function submit(e) {
     editor = null;
     modal.classList.remove("editing");
     sheetEditor = null;
+    wordEditor = null;
     results();
   } catch (err) {
     $("#error").textContent = err.message + t(" • Check your file or link.");
@@ -972,12 +1019,13 @@ async function submit(e) {
 }
 function discard() {
   const changed =
+    wordEditor?.dirty ||
     sheetEditor?.dirty ||
     (editor && [...editor.marks.values()].some((a) => a.length));
   return (
     !(
       changed ||
-      $("dialog textarea")?.value ||
+      $("dialog textarea[name=content]")?.value ||
       outputs.some((o) => !o.key && !o.exported)
     ) || confirm(t("Changes will be lost. Continue?"))
   );
@@ -991,6 +1039,7 @@ modal.onclose = () => {
   recent();
   editor?.destroy();
   editor = null;
+  wordEditor = null;
   files = [];
   sheetEditor = null;
   outputs = [];
