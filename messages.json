@@ -923,10 +923,6 @@
     "tr": "Dosyalar cihazında işlenir. İndirme sunucusu IP adresini ve istenen bağlantıyı görür. iOS’ta Google AdMob, kişiselleştirilmemiş test reklamları için IP adresini, cihaz bilgilerini, tanılama verilerini ve reklam etkileşimlerini işleyebilir.",
     "ru": "Файлы обрабатываются на устройстве. Сервер загрузки видит ваш IP и запрошенный адрес. На iOS Google AdMob может обрабатывать IP, сведения об устройстве, диагностику и взаимодействия с неперсонализированной тестовой рекламой."
   },
-  "Show test ad": {
-    "tr": "Test reklamını göster",
-    "ru": "Показать тестовую рекламу"
-  },
   "Ad privacy options": {
     "tr": "Reklam gizliliği seçenekleri",
     "ru": "Настройки конфиденциальности рекламы"
@@ -986,5 +982,33 @@
   "month": {
     "tr": "ay",
     "ru": "месяц"
+  },
+  "No Ads · {n} min": {
+    "tr": "Reklamsız · {n} dk",
+    "ru": "Без рекламы · {n} мин"
+  },
+  "Ad-free until {time}": {
+    "tr": "{time} saatine kadar reklamsız",
+    "ru": "Без рекламы до {time}"
+  },
+  "Watch 1 video for 30 ad-free minutes": {
+    "tr": "1 video izle, 30 dakika reklamsız kullan",
+    "ru": "1 видео — 30 минут без рекламы"
+  },
+  "Loading video…": {
+    "tr": "Video yükleniyor…",
+    "ru": "Загрузка видео…"
+  },
+  "No reward this time. You can keep using all tools.": {
+    "tr": "Ödül alınamadı. Tüm araçları kullanmaya devam edebilirsin.",
+    "ru": "Награда не получена. Все инструменты по-прежнему доступны."
+  },
+  "Monthly plan unavailable": {
+    "tr": "Aylık plan şu anda kullanılamıyor",
+    "ru": "Месячная подписка недоступна"
+  },
+  "A short ad may appear before this conversion.": {
+    "tr": "Dönüşümden önce kısa bir reklam gösterilebilir.",
+    "ru": "Перед конвертацией может появиться короткая реклама."
   }
 }

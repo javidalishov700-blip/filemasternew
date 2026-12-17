@@ -1,4 +1,4 @@
-Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlenir. Hesap gerekmez.
+Fotoğrafları tek PDF’te birleştir, yazım hatasını düzelt veya videodan MP3 çıkar. Dosyanı seç, FileWing uyumlu araçları göstersin. FileWing hesabı gerekmez.
 
 • DOCX paragraflarını düzenle. Desteklenen PDF’lerde seçilebilir metinleri değiştir ve görselleri yenile.
 • Dosya adını dışa aktarmadan önce değiştir. Favorilerini ana ekrandan aç ve son dosyanla çalışmaya devam et.
@@ -11,3 +11,6 @@ Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlen
 • Kısa ses dosyalarını MP3 veya WAV yap, desteklenen videolardan ses çıkar. İndirme aracı yalnızca izinli doğrudan HTTPS dosya bağlantıları içindir.
 
 Kalıcı kopya için dosyanı dışa aktar. Son dosyaların saklanmasını ayarlardan kapatabilirsin. İngilizce, Türkçe ve Rusça kullanılabilir.
+
+Tüm araçları reklamlarla ücretsiz kullanabilirsin. İstersen bir video izleyerek 30 dakika reklamsız kullan veya FileWing No Ads’i seç. Aylık abonelik Apple hesabı ayarlarından iptal edilene kadar otomatik yenilenir.
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

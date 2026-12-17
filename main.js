@@ -405,11 +405,14 @@ const aliases = {
   merge: "combine join birleştirme объединить",
   image: "photo resize compress küçült fotoğraf boyut сжать фото",
   link: "url indir video скачать",
-  sound: "extract audio extract ses çıkar звук",
-  photos: "pictures foto pdf",
+  sound: "extract audio video to mp3 mp4 to mp3 ses çıkar звук видео в mp3",
+  photos: "pictures foto pdf jpg to pdf png to pdf фото в пдф resim pdf",
+  raster: "pdf to jpg pdf to png пдф в фото görsel resim",
+  word: "docx edit word editor düzenle metin редактировать ворд",
+  compress: "pdf küçült boyut azalt reduce file size сжать пдф",
   rename: "name isim değiştir название",
-  doc: "word pdf",
-  read: "word pdf",
+  doc: "word to pdf docx to pdf ворд в пдф",
+  read: "pdf to word pdf to docx пдф в ворд",
   new: "write notes yaz not заметки",
 };
 const normalize = (value) =>
@@ -427,24 +430,44 @@ function matches(tool, query) {
 }
 function cards() {
   const q = normalize($("#search").value.trim().replace(/^\./, ""));
+  const directed = q
+    .replace(/\s*(?:→|->| to | в )\s*/g, " ")
+    .replace(/\s+/g, " ");
+  const preferred = {
+    "word pdf": "doc",
+    "docx pdf": "doc",
+    "pdf word": "read",
+    "pdf docx": "read",
+    "pdf jpg": "raster",
+    "pdf png": "raster",
+    "jpg pdf": "photos",
+    "jpeg pdf": "photos",
+    "png pdf": "photos",
+    "mp4 mp3": "sound",
+    "video mp3": "sound",
+  }[directed];
   if ($("#welcome")) {
     $("#welcome").hidden = !!q || cat !== t("All");
     $("#quick").innerHTML = shortcuts();
   }
+  $(".chips").hidden = !!q;
   $("#listTitle").textContent = q
     ? t("Search results")
     : tab
       ? t("Favorites")
       : t("All tools");
   $("#grid").innerHTML =
-    tools
-      .map(([id, title, desc, icon, group], i) =>
-        (tab === 1 && !stars.includes(id)) ||
-        (cat !== t("All") && group !== cat) ||
-        !matches(tools[i], q)
+    [...tools]
+      .sort((a, b) => Number(b[0] === preferred) - Number(a[0] === preferred))
+      .map((tool) => {
+        const [id, title, desc, icon, group] = tool;
+        const i = tools.indexOf(tool);
+        return (tab === 1 && !stars.includes(id)) ||
+          (!q && cat !== t("All") && group !== cat) ||
+          !matches(tool, directed)
           ? ""
-          : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${ic(icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`,
-      )
+          : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${ic(icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`;
+      })
       .join("") ||
     '<p class="empty">' +
       (tab === 1 && !stars.length
@@ -456,7 +479,7 @@ function cards() {
 const mountPlan = ads && membership(ads);
 function syncBanner() {
   ads?.banner(
-    tab < 2 &&
+    (tab === 0 || (tab === 1 && stars.length > 0)) &&
       innerHeight >= 560 &&
       innerWidth >= 320 &&
       !document.hidden &&
@@ -540,7 +563,7 @@ function home() {
     main.innerHTML +=
       `<h3>${t("Settings")}</h3><article class="settings"><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><button id="testAd">${t("Show test ad")}</button><p role="status" id="adStatus"></p>` : ""}<small>FileWing · 1.0</small></article>`;
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
     $("#language").value = localStorage.language || "";
     $("#language").onchange = (e) => {
@@ -857,6 +880,9 @@ function form(id, kind) {
         ? `<div id="studio" hidden><p>${t("For your uploads, open YouTube Studio, select Content, then ⋮ and Download. Import the saved MP4 below.")}</p><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio ↗</a><button type="button" id="importClip">${t("Import video")}</button></div><button type="button" id="inspect">${t("Load quality options")}</button>`
         : "") +
       (hint ? "<p>" + hint + "</p>" : "") +
+      (ads?.mayShow(id)
+        ? `<small class="adNotice">${t("A short ad may appear before this conversion.")}</small>`
+        : "") +
       '<p id="error"></p>' +
       (id === "auto" || (["word", "edit"].includes(id) && !files.length)
         ? ""
@@ -999,6 +1025,7 @@ async function submit(e) {
       }
       return;
     }
+    await ads?.before(active);
     const r =
       active === "word"
         ? await wordEditor.save()
@@ -1045,6 +1072,7 @@ async function submit(e) {
     sheetEditor = null;
     wordEditor = null;
     results();
+    ads?.completed(active);
   } catch (err) {
     $("#error").textContent = err.message + t(" • Check your file or link.");
     btn.disabled = false;
@@ -1072,7 +1100,6 @@ modal.oncancel = (e) => {
   if (busy || !discard()) e.preventDefault();
 };
 modal.onclose = () => {
-  if (outputs.length && modal.querySelector(".success")) ads?.closed(active);
   release(modal);
   if (tab === 4) bindPrinter(main);
   recent();
@@ -1087,14 +1114,11 @@ modal.onclose = () => {
 document.onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || busy) return;
-  if (ads && (b.id === "testAd" || b.id === "adPrivacy")) {
+  if (ads && b.id === "adPrivacy") {
     const status = $("#adStatus");
     status.textContent = "…";
     b.disabled = true;
-    const success =
-      b.id === "testAd"
-        ? await ads.preview(() => b.isConnected)
-        : await ads.privacy();
+    const success = await ads.privacy();
     status.textContent = success
       ? ""
       : t("Unavailable right now. Try again later.");

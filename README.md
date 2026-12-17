@@ -52,11 +52,13 @@ Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyala
 
 ## AdMob denemesi
 
-iOS projesi Google’ın örnek uygulama kimliğini ve iOS geçiş reklamı birimini kullanır. Test reklamları gelir sağlamaz. TestFlight’ta internet bağlantısıyla Ayarlar → Test reklamını göster seçeneğini deneyin. Otomatik reklam, oturum içinde üç uygun dönüşümün sonuç ekranı kapatıldıktan sonra ve önceki gösterimden en az üç dakika geçmişse gösterilir. Reklam hazır değilse işlem beklemez. Düzenleme, tarama ve yazdırma bu sayaca dahil değildir.
+Google’ın iOS test kimlikleri gelir sağlamaz. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumdaki ilk iki dönüşümde tam ekran reklam yoktur. Sonraki her üç dönüşümde bir, işlem başlamadan önce hazır reklam gösterilebilir. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
+
+Taç menüsünde isteğe bağlı bir ödüllü video 30 dakika reklamsız kullanım sağlar. Süre cihazda saklanır ve uygulama kapalıyken de geçer. Videoyu reddetmek veya tamamlamamak hiçbir aracı kilitlemez. Aylık abonelik aktifse reklam SDK'sı için başlatma isteği yapılmaz.
 
 Google UMP izin durumunu denetler. Gerektiğinde Ayarlar altında reklam gizliliği seçenekleri görünür. Uygulama kişiselleştirilmemiş reklam ister ve dosya içeriğini veya dosya adını reklam isteğine eklemez. Önizleme sunucusu açıkken `python tests/admob.py` ile taklit iOS köprüsünde davranışı sınayın. Gerçek reklam ekranını ve kapattıktan sonra uygulamaya dönüşü ayrıca cihazda doğrulayın.
 
-Mağazaya göndermeden önce AdMob’da iOS uygulamasını, geçiş reklamı birimini ve gerekli gizlilik mesajlarını yapılandırın. Uygulama kimliği `ios/App/App/Info.plist`, örnek reklam birimi `ads.js` içindedir. Canlı birime geçerken manuel test düğmesini kaldırın, gizlilik metinlerini ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre güncelleyin.
+Mağazaya göndermeden önce AdMob’da iOS uygulamasını, banner, geçiş ve ödüllü reklam birimlerini ve gerekli gizlilik mesajlarını yapılandırın. Uygulama kimliği `ios/App/App/Info.plist`, örnek reklam birimi `ads.js` içindedir. Canlı birime geçerken gizlilik metinlerini ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre güncelleyin.
 
 ## FileWing No Ads
 
@@ -66,7 +68,7 @@ App Store Connect → FileWing → Monetization → Subscriptions bölümünde b
 - TR • FileWing Reklamsız • Banner ve tam ekran reklamlarını bir ay boyunca kaldır.
 - RU • FileWing без рекламы • Отключите баннеры и полноэкранную рекламу на месяц.
 
-Aktif abonelikte reklam yüklenmez. Ücretsiz kullanımda ana ekran ve favorilerde alt menünün altında 320 × 50 test banner’ı kullanılır. Düzenleme, dosya kaydetme, satın alma ve yazdırma sırasında banner gizlenir. İndirme için reklam izleme zorunluluğu yoktur. Canlı geçiş öncesi banner kimliğini de değiştirin. Abonelik ve reklam bilgilerini, gizlilik politikası bağlantısını ve [kullanım koşullarını](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) mağaza sayfasına ekleyin.
+Aktif abonelikte reklam yüklenmez. Ücretsiz kullanımda ana ekran ve favorilerde alt menünün altında 320 × 50 test banner’ı kullanılır. Düzenleme, dosya kaydetme, satın alma ve yazdırma sırasında banner gizlenir. Canlı geçiş öncesi banner kimliğini de değiştirin. Abonelik ve reklam bilgilerini, gizlilik politikası bağlantısını ve [kullanım koşullarını](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) mağaza sayfasına ekleyin.
 
 TestFlight üzerinde önce taç simgesini açıp cihazın yerel fiyatını kontrol edin. Sandbox satın alımı, yeniden başlatma, geri yükleme, aboneliği yönetme, sürenin bitmesi ve reklamların geri gelmesini sınayın. `python tests/admob.py` bu akışların uygulama tarafını taklit edilmiş iOS yanıtlarıyla sınar.
 

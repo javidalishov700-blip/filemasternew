@@ -1353,3 +1353,36 @@ body.banner main {
 .gold [role="status"]:empty {
   display: none;
 }
+.gold #reward {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #bfa8eb66;
+  color: #f5edff;
+  background: #ffffff0b;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.gold #reward span {
+  font-size: 20px;
+  color: #ffdc92;
+}
+.gold #remaining {
+  color: #ffdc92;
+  font-weight: 750;
+}
+.gold #remaining:empty {
+  display: none;
+}
+.gold #restore {
+  margin-top: 8px;
+}
+.noAds {
+  max-width: 54%;
+}
+@media (max-width: 370px) {
+  .noAds {
+    font-size: 11px;
+    padding: 9px;
+    gap: 4px;
+  }
+}

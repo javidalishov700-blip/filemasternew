@@ -1,4 +1,4 @@
-Convert files, sign a PDF and create a document on your device. Choose a file and FileWing shows compatible tools. No account required.
+Turn a stack of photos into one PDF, fix a typo or convert a video to MP3. Choose a file and FileWing shows compatible tools. No FileWing account required.
 
 • Edit existing DOCX paragraphs. Change selectable text and replace images in supported PDFs.
 • Rename a file before exporting. Open favorites from the home screen and pick up where you left off with your latest file.
@@ -11,3 +11,6 @@ Convert files, sign a PDF and create a document on your device. Choose a file an
 • Convert short audio clips to MP3 or WAV and extract audio from supported videos. Download authorized media from direct HTTPS links only.
 
 Export a copy to keep it. Recent files can be turned off in Settings. Available in English, Turkish and Russian.
+
+All tools are available free with ads. Watch an optional video for 30 ad-free minutes or choose FileWing No Ads. The monthly subscription renews automatically until canceled in your Apple Account settings.
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

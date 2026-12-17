@@ -1,1 +1,1 @@
-imza,birleştir,ayır,sıkıştır,fotoğraf,görsel,jpg,png,docx,excel,ses,arşiv,qr,filigran
+imza,birleştir,ayır,sıkıştır,tarayıcı,yazdır,fotoğraf,jpg,png,docx,excel,mp4,arşiv,qr,ocr

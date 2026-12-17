@@ -11,6 +11,12 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     errors=[]
     p.on('pageerror',lambda e: errors.append(e))
     p.goto('http://localhost:4174')
+    p.click('[data-cat=PDF]')
+    for query,tool in [('MP4 → MP3','sound'),('PDF to Word','read'),('Word to PDF','doc'),('jpg pdf','photos'),('pdf jpg','raster')]:
+        p.fill('#search',query)
+        assert p.locator('.card').first.get_attribute('data-id')==tool,query
+    p.fill('#search','')
+    p.locator('.chips button').first.click()
     p.fill('#search','.docx')
     assert p.locator('[data-id=read]').is_visible()
     p.fill('#search','imza')

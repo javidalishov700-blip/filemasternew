@@ -15,11 +15,11 @@ with sync_playwright() as pw:
     window.CapacitorCustomPlatform = {name:"ios"};
     window.calls = [];
     window.Capacitor = {
-      PluginHeaders: [{name:"FileWingStore", methods:["status","offer","subscribe","restore","manage"].map(name=>({name,rtype:"promise"})).concat({name:"addListener",rtype:"callback"})},{name:"AdMob",methods:[
-        "requestConsentInfo","showConsentForm","initialize","prepareInterstitial",
-        "showInterstitial","showPrivacyOptionsForm","prepareBanner","showBanner","hideBanner","resumeBanner","removeBanner"
-      ].map(name=>({name,rtype:"promise"}))}],
-      nativeCallback: (name,method,opts,cb)=>{window.onStatusChange=cb;return 1;},
+      PluginHeaders: [{name:"FileWingPaper", methods:[{name:"printFile",rtype:"promise"}]},{name:"FileWingStore", methods:["status","offer","subscribe","restore","manage"].map(name=>({name,rtype:"promise"})).concat({name:"addListener",rtype:"callback"})},{name:"AdMob",methods:[
+        "requestConsentInfo","showConsentForm","initialize","prepareRewardVideoAd","prepareInterstitial","showInterstitial",
+        "showRewardVideoAd","showPrivacyOptionsForm","prepareBanner","showBanner","hideBanner","resumeBanner","removeBanner"
+      ].map(name=>({name,rtype:"promise"})).concat({name:"addListener",rtype:"callback"})}],
+      nativeCallback: (name,method,opts,cb)=>{if(name==="AdMob") window[opts.eventName]=cb; else window.onStatusChange=cb;return 1;},
       nativePromise: async (name, method, opts) => {
         if (name==="FileWingStore") {
           if(method==="status") return {active:localStorage.owned==="yes"};
@@ -32,47 +32,94 @@ with sync_playwright() as pw:
           return;
         }
         calls.push(method);
+        if(method==="showInterstitial" && window.fail) throw Error("Failed to present");
+        if(method==="prepareInterstitial") window.full = opts;
+        if(method==="showRewardVideoAd" && window.rejectShow) throw Error("Unavailable");
+        if(method==="showRewardVideoAd" && window.skip) {
+          window.onRewardedVideoAdDismissed();
+          throw Error("REWARDED_AD_CANCELLED");
+        }
+        if(method==="showRewardVideoAd") return {amount:1,type:"action"};
+        if(method==="prepareRewardVideoAd" && window.offline) throw Error("offline");
         if(method==="showBanner") window.banner=opts;
         if(method==="requestConsentInfo") return {status:"REQUIRED",isConsentFormAvailable:true};
         if(method==="showConsentForm") return {canRequestAds:!window.revoked,privacyOptionsRequirementStatus:"REQUIRED"};
-        if(method==="prepareInterstitial") window.unit = opts;
+        if(method==="prepareRewardVideoAd") window.unit = opts;
         if(method==="showPrivacyOptionsForm") window.revoked=true;
       }
     };
     """)
     p.goto("http://localhost:4174",wait_until="networkidle")
-    assert p.evaluate("calls") == ["requestConsentInfo","showConsentForm","initialize","prepareBanner","prepareInterstitial","showBanner"], p.evaluate("calls")
-    assert p.evaluate("banner.adId") == "ca-app-pub-3940256099942544/2934735716"
-    assert p.locator("body.banner").count()
-    p.click(".noAds")
-    p.wait_for_selector("#buy:enabled")
-    assert "$6.99 / ay" in p.inner_text("#buy")
-    assert p.evaluate("calls").pop()=="hideBanner"
-    for value in ["cancelled","pending"]:
-        p.evaluate(f"window.response='{value}'")
-        p.click("#buy")
-        assert p.is_visible("#buy")
-    p.click("#dismiss")
-    p.wait_for_selector("body.banner")
-    assert p.evaluate("unit") == {"adId":"ca-app-pub-3940256099942544/4411468910","npa":True}
-    for i in range(6):
+    assert p.evaluate("calls")==[]
+    def convert(ad=False):
         p.click('[data-id=doc]')
         p.set_input_files('input[type=file]', {"name":"hello.txt","mimeType":"text/plain","buffer":b"hi"})
         p.select_option('[name=to]',"docx")
         p.click('.primary')
+        if ad:
+            p.wait_for_function("calls.includes('showInterstitial')")
+            p.wait_for_timeout(100)
+            assert not p.locator("dialog .success").count()
+            p.evaluate("window.interstitialAdDismissed()")
         p.wait_for_selector("dialog .success")
-        assert p.evaluate("calls").count("showInterstitial") == int(i >= 3)
         p.click("#close")
         p.wait_for_function("!document.querySelector('dialog .success')")
-    assert p.evaluate("calls").count("showInterstitial") == 1
+    convert()
+    p.wait_for_selector("body.banner")
+    assert p.evaluate("banner.adId") == "ca-app-pub-3940256099942544/2934735716"
+    assert p.evaluate("full.adId") == "ca-app-pub-3940256099942544/4411468910"
+    convert()
+    assert "showInterstitial" not in p.evaluate("calls")
+    convert(True)
+    for _ in range(3): convert()
+    assert p.evaluate("calls").count("showInterstitial")==1
+    p.evaluate("localStorage.lastAd='0';localStorage.adCount='3'")
+    convert()
+    assert p.evaluate("calls").count("showInterstitial")==1
+    p.evaluate("localStorage.adCount='1';window.fail=true")
+    convert()
+    assert p.evaluate("calls").count("showInterstitial")==2
+    p.click('[data-tab="4"]')
+    p.click('[data-job="note"]')
+    p.fill('textarea[name=content]',"hello")
+    p.click("#printText")
+    p.wait_for_function("calls.includes('printFile')")
+    assert p.evaluate("calls").count("showInterstitial")==2
+    p.on("dialog",lambda d:d.accept())
+    p.click("#close")
+    p.click('[data-tab="0"]')
+    p.click(".noAds")
+    p.wait_for_selector("#buy:enabled")
+    assert "$6.99 / ay" in p.inner_text("#buy")
+    for value in ["cancelled","pending"]:
+        p.evaluate(f"window.response='{value}'")
+        p.click("#buy")
+        assert p.is_visible("#buy")
+    p.evaluate("window.offline=true")
+    p.click("#reward")
+    p.wait_for_selector("#reward:enabled")
+    assert not p.evaluate("localStorage.adBreakUntil")
+    p.evaluate("window.offline=false;window.skip=true")
+    p.click("#reward")
+    p.wait_for_selector("#reward:enabled")
+    assert not p.evaluate("localStorage.adBreakUntil")
+    p.evaluate("window.skip=false")
+    p.click("#reward")
+    p.wait_for_function("calls.filter(c=>c==='showRewardVideoAd').length===2")
+    assert p.evaluate("unit.adId") == "ca-app-pub-3940256099942544/1712485313"
+    p.evaluate("window.onRewardedVideoAdDismissed()")
+    p.wait_for_selector("#remaining")
+    assert p.evaluate("localStorage.adBreakUntil-Date.now()>1790000")
+    p.reload(wait_until="networkidle")
+    convert()
+    assert p.evaluate("calls")==[]
+    p.evaluate("localStorage.removeItem('adBreakUntil')")
+    p.reload(wait_until="networkidle")
     p.click('[data-tab="3"]')
-    p.click('#testAd')
-    assert p.evaluate("calls").count("showInterstitial") == 2
     p.click('#adPrivacy')
-    p.click('#testAd')
-    assert p.evaluate("calls")[-1] == "showConsentForm"
-    assert p.evaluate("calls").count("showInterstitial") == 2
-    print("AdMob demo IDs, consent, conversion timing, cooldown and settings passed")
+    p.wait_for_function("window.revoked")
+    assert p.evaluate("calls")[-1]=="showConsentForm"
+    print("First run, cooldown, daily cap, failure fallback, print, video break and consent passed")
 
     p.evaluate("localStorage.removeItem('owned')")
     p.reload(wait_until="networkidle")
@@ -83,6 +130,12 @@ with sync_playwright() as pw:
     assert "removeBanner" in p.evaluate("calls")
     p.click("#dismiss")
     p.reload(wait_until="networkidle")
+    p.click('[data-id=doc]')
+    p.set_input_files('input[type=file]', {"name":"premium.txt","mimeType":"text/plain","buffer":b"hello"})
+    p.select_option('[name=to]',"docx")
+    p.click('.primary')
+    p.wait_for_selector("dialog .success")
+    p.click("#close")
     assert p.evaluate("calls")==[]
     p.click('[data-tab="3"]')
     assert not p.is_visible("#testAd")

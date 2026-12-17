@@ -1,5 +1,6 @@
 // Google iOS demo unit. The plugin's isTesting override uses an Android ID.
-export const testUnit = "ca-app-pub-3940256099942544/4411468910";
+const rewardUnit = "ca-app-pub-3940256099942544/1712485313";
+const testUnit = "ca-app-pub-3940256099942544/4411468910";
 const conversions = new Set([
   "read",
   "image",
@@ -21,7 +22,13 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     loading = null,
     readyAt = null;
   let completed = 0,
-    lastShown = -Infinity,
+    finishAd = null,
+    started = null,
+    rewardReady = null,
+    rewardLoading = null,
+    subscriber = null,
+    expirationTimer,
+    notify = () => {},
     changing = false;
 
   let enabled = false,
@@ -34,6 +41,47 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     position: "BOTTOM_CENTER",
     npa: true,
   };
+  // Storage failures must not stop exports or discard earned time in this session.
+  const cache = new Map();
+  function read(key) {
+    if (cache.has(key)) return cache.get(key);
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  function write(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
+      cache.delete(key);
+    } catch {
+      cache.set(key, String(value));
+    }
+  }
+  const pauseUntil = () => Number(read("adBreakUntil")) || 0;
+  function syncAccess() {
+    clearTimeout(expirationTimer);
+    const left = pauseUntil() - now();
+    if (left > 0)
+      expirationTimer = setTimeout(
+        () => {
+          syncAccess();
+          notify();
+        },
+        Math.min(left + 50, 1800050),
+      );
+    const next = subscriber === false && left <= 0;
+    if (enabled === next) return;
+    enabled = next;
+    if (enabled && read("firstOutput")) void preload();
+    if (!enabled) {
+      remove();
+      readyAt = rewardReady = null;
+      completed = 0;
+      allowed = false;
+    }
+  }
   function remove() {
     generation++;
     if (banner !== "none") void sdk.removeBanner().catch(() => {});
@@ -41,7 +89,14 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     document.body.classList.remove("banner");
   }
   async function updateBanner() {
-    if (!enabled || !initialized || !allowed || changing) return;
+    if (
+      !read("firstOutput") ||
+      !enabled ||
+      !initialized ||
+      !allowed ||
+      changing
+    )
+      return;
     const token = generation;
     try {
       if (wantsBanner && idle() && banner === "none") {
@@ -67,6 +122,48 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     }
   }
 
+  async function setup(requested) {
+    if (!allowed) {
+      const token = generation;
+      let info = await sdk.requestConsentInfo();
+      if (!enabled || changing || token !== generation) return false;
+      if (
+        info.status === "REQUIRED" &&
+        info.isConsentFormAvailable &&
+        (idle() || requested)
+      ) {
+        info = await sdk.showConsentForm();
+      }
+      if (!enabled || changing || token !== generation) return false;
+      privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
+      allowed = info.canRequestAds === true;
+      if (!allowed) return false;
+    }
+    if (!initialized) {
+      await sdk.initialize();
+      for (const event of [
+        "interstitialAdDismissed",
+        "onRewardedVideoAdDismissed",
+      ])
+        await sdk.addListener(event, () => finishAd?.(true));
+      for (const event of [
+        "interstitialAdFailedToShow",
+        "onRewardedVideoAdFailedToShow",
+      ])
+        await sdk.addListener(event, () => finishAd?.(false));
+      await sdk.addListener("interstitialAdShowed", () => started?.());
+      initialized = true;
+    }
+    return enabled && !changing && allowed;
+  }
+  let starting;
+  function start(requested = false) {
+    return (starting ??= setup(requested)
+      .catch(() => false)
+      .finally(() => {
+        starting = null;
+      }));
+  }
   function preload() {
     if (!enabled || changing) return Promise.resolve(false);
     if (loading) return loading;
@@ -74,22 +171,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       return Promise.resolve(true);
     readyAt = null;
     loading = (async () => {
-      let info = await sdk.requestConsentInfo();
-      if (!enabled || changing) return false;
-      if (info.status === "REQUIRED" && info.isConsentFormAvailable && idle()) {
-        info = await sdk.showConsentForm();
-      }
-      privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
-      allowed = info.canRequestAds === true;
-      if (!allowed || !enabled || changing) {
-        remove();
-        return false;
-      }
-      if (!initialized) {
-        await sdk.initialize();
-        initialized = true;
-      }
-      if (!enabled || changing) return false;
+      if (!(await start())) return false;
       void updateBanner();
       await sdk.prepareInterstitial({ adId: testUnit, npa: true });
       if (!enabled || changing) return false;
@@ -103,45 +185,104 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     return loading;
   }
 
-  async function present() {
-    if (!enabled || !idle() || changing || !allowed || readyAt === null)
+  async function present(rewarded) {
+    if (!enabled || document.hidden || changing || !allowed || finishAd)
       return false;
-    readyAt = null;
+    let timer;
+    const closed = new Promise((resolve) => {
+      finishAd = resolve;
+    });
+    const timeout = new Promise((resolve) => {
+      started = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => resolve(false), 120000);
+      };
+      if (rewarded) started();
+      else timer = setTimeout(() => resolve(false), 3000);
+    });
     try {
-      await sdk.showInterstitial();
-      lastShown = now();
-      completed = 0;
-      return true;
+      const result = rewarded
+        ? sdk.showRewardVideoAd().then((r) => r?.amount > 0)
+        : sdk.showInterstitial().then(() => true);
+      return await Promise.race([
+        Promise.all([result, closed]).then(
+          ([ok, dismissed]) => ok && dismissed,
+        ),
+        timeout,
+      ]);
     } catch {
       return false;
+    } finally {
+      clearTimeout(timer);
+      started = finishAd = null;
     }
   }
-
+  function slot(tool) {
+    if (
+      !enabled ||
+      !conversions.has(tool) ||
+      changing ||
+      document.hidden ||
+      completed < 2
+    )
+      return null;
+    const time = now();
+    const day = new Date(time).toDateString();
+    const today = read("adDay") === day ? Number(read("adCount")) || 0 : 0;
+    if (today >= 3 || time - Number(read("lastAd") || 0) < 180000) return null;
+    return { day, today };
+  }
   return {
-    enable(value) {
-      if (enabled === value) return;
-      enabled = value;
-      if (value) void preload();
-      else {
-        remove();
-        allowed = false;
-        readyAt = null;
-        completed = 0;
+    mayShow(tool) {
+      return !!slot(tool);
+    },
+    subscription(value) {
+      subscriber = value;
+      syncAccess();
+    },
+    pauseUntil,
+    onChange(fn) {
+      notify = fn;
+    },
+    async reward(stillHere) {
+      if (!enabled || changing || finishAd || rewardLoading) return false;
+      try {
+        if (!(await start(true)) || !stillHere()) return false;
+        if (!rewardReady || now() - rewardReady >= 50 * 60000) {
+          rewardLoading = sdk.prepareRewardVideoAd({
+            adId: rewardUnit,
+            npa: true,
+          });
+          await rewardLoading;
+          rewardReady = now();
+        }
+        if (!stillHere()) return false;
+        rewardReady = null;
+        if (!(await present(true))) return false;
+        write("adBreakUntil", String(now() + 30 * 60000));
+        syncAccess();
+        notify();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        rewardLoading = null;
       }
     },
     banner(visible) {
+      if (visible && !wantsBanner && read("firstOutput") && !allowed && enabled)
+        void preload();
       wantsBanner = visible;
       void updateBanner();
-    },
-    async preview(stillHere = () => true) {
-      return !changing && (await preload()) && stillHere() && present();
     },
     async privacy() {
       if (changing || !idle()) return false;
       changing = true;
       remove();
       try {
-        await loading;
+        await Promise.allSettled([starting, loading, rewardLoading]);
+        remove();
+        rewardReady = null;
         allowed = false;
         readyAt = null;
         await sdk.showPrivacyOptionsForm();
@@ -153,20 +294,26 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
         void preload();
       }
     },
-    closed(tool) {
-      if (!enabled || !conversions.has(tool) || changing || !idle()) return;
-      completed++;
-      if (
-        completed >= 3 &&
-        now() - lastShown >= 180_000 &&
-        readyAt !== null &&
-        now() - readyAt < 50 * 60_000
-      ) {
-        void present();
-      } else if (completed >= 2) {
-        // If the break is missed, never interrupt the next operation.
+    completed(tool) {
+      write("firstOutput", "1");
+      if (enabled && conversions.has(tool)) completed++;
+    },
+    async before(tool) {
+      const opportunity = slot(tool);
+      if (!opportunity) return;
+      const { day, today } = opportunity;
+      if (readyAt === null || now() - readyAt >= 50 * 60000) {
         void preload();
+        return;
       }
+      readyAt = null;
+      if (await present(false)) {
+        completed = -1; // The upcoming successful conversion starts the next cycle at zero.
+        write("lastAd", String(now()));
+        write("adDay", day);
+        write("adCount", String(today + 1));
+      }
+      void preload();
     },
   };
 }

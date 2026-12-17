@@ -10,13 +10,29 @@ export function membership(ads) {
     revision = 0,
     panel,
     chip;
+  ads.onChange(render);
   function render() {
-    ads.enable(active === false);
+    ads.subscription(active);
+    const until = ads.pauseUntil();
+    const paused = until > Date.now() && active === false;
+    const remaining = Math.ceil((until - Date.now()) / 60000);
     if (chip)
-      chip.querySelector("span").textContent = active ? t("Ad-free") : "No Ads";
-    const test = document.querySelector("#testAd");
-    if (test) test.hidden = active !== false;
+      chip.querySelector("span").textContent = active
+        ? t("Ad-free")
+        : paused
+          ? t("No Ads · {n} min").replace("{n}", remaining)
+          : "No Ads";
     if (!panel) return;
+    panel.querySelector("#reward").hidden = active !== false || paused;
+    panel.querySelector("#remaining").textContent = paused
+      ? t("Ad-free until {time}").replace(
+          "{time}",
+          new Date(until).toLocaleTimeString(document.documentElement.lang, {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        )
+      : "";
     panel.querySelector("#buy").hidden = !!active;
     panel.querySelector("#manage").hidden = !active;
     panel.querySelector("#plan").textContent = active
@@ -46,6 +62,8 @@ export function membership(ads) {
       <p id="plan"></p><button id="buy" disabled>…</button>
       <button id="manage">${t("Manage subscription")}</button>
       <p id="renewal">${t("Charged to your Apple Account. Renews monthly unless canceled at least 24 hours before renewal in App Store subscriptions.")}</p>
+      <button id="reward"><span>▷</span> ${t("Watch 1 video for 30 ad-free minutes")}</button>
+      <p id="remaining"></p>
       <p role="status"></p><button id="restore">${t("Restore purchases")}</button>
       <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">${t("Terms of use")}</a>
       <details><summary>${t("Privacy policy")}</summary><p>${t("Files stay on your device unless you share them. Download hosts receive your IP and URL. Google AdMob may process IP, device, diagnostic and interaction data for non-personalized ads. Apple handles billing. FileWing checks subscription status on your device and does not receive payment details.")}</p>
@@ -57,7 +75,7 @@ export function membership(ads) {
       pending = false;
     function buttons() {
       buy.disabled = pending || !price;
-      for (const id of ["restore", "manage"])
+      for (const id of ["restore", "manage", "reward"])
         box.querySelector("#" + id).disabled = pending;
     }
     box.onclose = () => {
@@ -73,6 +91,14 @@ export function membership(ads) {
       buttons();
       status.textContent = "";
       try {
+        if (id === "reward") {
+          status.textContent = t("Loading video…");
+          const ok = await ads.reward(() => box.open && panel === box);
+          status.textContent = ok
+            ? ""
+            : t("No reward this time. You can keep using all tools.");
+          return;
+        }
         if (id === "manage") await store.manage();
         if (id === "restore") await store.restore();
         if (id === "buy") {
@@ -105,13 +131,16 @@ export function membership(ads) {
         buttons();
       })
       .catch(() => {
-        buy.textContent = t(unavailable);
+        buy.textContent = t("Monthly plan unavailable");
       });
   }
   void store.addListener("changed", refresh).catch(() => {});
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) void refresh();
   });
+  setInterval(() => {
+    if (!document.hidden && ads.pauseUntil() > Date.now()) render();
+  }, 30000);
   setInterval(() => {
     if (!document.hidden) void refresh();
   }, 300000);
