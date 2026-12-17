@@ -18,6 +18,7 @@ final class FileWingController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(PaperPlugin())
+        bridge?.registerPluginInstance(NoAdsPlugin())
     }
 }
 
@@ -196,6 +197,110 @@ public final class PaperPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraVie
                     : panel.present(animated: true, completionHandler: completion)
                 if !shown { call.reject("AirPrint unavailable") }
             }
+        }
+    }
+}
+
+import StoreKit
+
+@objc(NoAdsPlugin)
+public final class NoAdsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "NoAdsPlugin"
+    public let jsName = "FileWingStore"
+    public let pluginMethods: [CAPPluginMethod] = ["status", "offer", "subscribe", "restore", "manage"].map {
+        CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
+    }
+    private let productID = "app.dosyivo.mobile.noads.monthly"
+    private var updates: Task<Void, Never>?
+    private var displayedProduct: Product?
+
+    public override func load() {
+        updates = Task { [weak self] in
+            for await result in StoreKit.Transaction.updates {
+                guard let self else { return }
+                if case .verified(let transaction) = result, transaction.productID == self.productID {
+                    self.notifyListeners("changed", data: [:])
+                    await transaction.finish()
+                }
+            }
+        }
+    }
+
+    deinit { updates?.cancel() }
+
+    @objc func status(_ call: CAPPluginCall) {
+        Task {
+            // StoreKit includes subscribers in billing grace period here.
+            for await result in StoreKit.Transaction.currentEntitlements {
+                guard case .verified(let transaction) = result,
+                      transaction.productID == productID,
+                      transaction.revocationDate == nil, !transaction.isUpgraded else { continue }
+                call.resolve(["active": true])
+                return
+            }
+            call.resolve(["active": false])
+        }
+    }
+
+    @objc func offer(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            displayedProduct = nil
+            do {
+                guard let product = try await Product.products(for: [productID]).first,
+                      product.type == .autoRenewable,
+                      let period = product.subscription?.subscriptionPeriod,
+                      period.unit == .month, period.value == 1 else {
+                    call.reject("Monthly product unavailable")
+                    return
+                }
+                displayedProduct = product
+                call.resolve(["price": product.displayPrice])
+            } catch { call.reject("App Store unavailable") }
+        }
+    }
+
+    @objc func subscribe(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let product = displayedProduct else {
+                call.reject("Load the offer first")
+                return
+            }
+            do {
+                switch try await product.purchase() {
+                case .success(.verified(let transaction)):
+                    guard transaction.productID == productID else {
+                        call.reject("Unexpected product")
+                        return
+                    }
+                    await transaction.finish()
+                    call.resolve(["result": "verified"])
+                case .pending: call.resolve(["result": "pending"])
+                case .userCancelled: call.resolve(["result": "cancelled"])
+                default: call.reject("Purchase not verified")
+                }
+            } catch { call.reject("Purchase failed") }
+        }
+    }
+
+    @objc func restore(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await AppStore.sync()
+                call.resolve()
+            } catch { call.reject("Restore failed") }
+        }
+    }
+
+    @objc func manage(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene else {
+                call.reject("Window unavailable")
+                return
+            }
+            do {
+                try await AppStore.showManageSubscriptions(in: scene)
+                call.resolve()
+            } catch { call.reject("Subscriptions unavailable") }
         }
     }
 }

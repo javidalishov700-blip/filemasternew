@@ -934,5 +934,57 @@
   "Unavailable right now. Try again later.": {
     "tr": "Şu anda kullanılamıyor. Daha sonra tekrar dene.",
     "ru": "Сейчас недоступно. Попробуйте позже."
+  },
+  "Ad-free": {
+    "tr": "Reklamsız",
+    "ru": "Без рекламы"
+  },
+  "Your monthly subscription is active.": {
+    "tr": "Aylık aboneliğin aktif.",
+    "ru": "Ваша ежемесячная подписка активна."
+  },
+  "One monthly subscription removes all banners and full-screen ads.": {
+    "tr": "Aylık abonelikle tüm banner ve tam ekran reklamlarını kaldır.",
+    "ru": "Ежемесячная подписка убирает все баннеры и полноэкранную рекламу."
+  },
+  "Manage subscription": {
+    "tr": "Aboneliği yönet",
+    "ru": "Управление подпиской"
+  },
+  "Charged to your Apple Account. Renews monthly unless canceled at least 24 hours before renewal in App Store subscriptions.": {
+    "tr": "Ücret Apple hesabından alınır. Yenilemeden en az 24 saat önce App Store aboneliklerinden iptal etmezsen her ay otomatik yenilenir.",
+    "ru": "Оплата через Аккаунт Apple. Подписка продлевается каждый месяц, если не отменить её в App Store минимум за 24 часа до продления."
+  },
+  "Restore purchases": {
+    "tr": "Satın alımları geri yükle",
+    "ru": "Восстановить покупки"
+  },
+  "Terms of use": {
+    "tr": "Kullanım koşulları",
+    "ru": "Условия использования"
+  },
+  "Privacy policy": {
+    "tr": "Gizlilik politikası",
+    "ru": "Политика конфиденциальности"
+  },
+  "Files stay on your device unless you share them. Download hosts receive your IP and URL. Google AdMob may process IP, device, diagnostic and interaction data for non-personalized ads. Apple handles billing. FileWing checks subscription status on your device and does not receive payment details.": {
+    "tr": "Paylaşmadığın dosyalar cihazında kalır. İndirme sunucuları IP adresini ve bağlantıyı görür. Google AdMob kişiselleştirilmemiş reklamlar için IP, cihaz, tanılama ve etkileşim verilerini işleyebilir. Ödemeyi Apple alır. FileWing aboneliği cihazında kontrol eder ve ödeme bilgilerini almaz.",
+    "ru": "Файлы остаются на устройстве, пока вы не поделитесь ими. Сервер загрузки получает IP и URL. Google AdMob может обрабатывать IP, данные устройства, диагностики и взаимодействия для неперсонализированной рекламы. Оплату принимает Apple. FileWing проверяет подписку на устройстве и не получает платёжные данные."
+  },
+  "Awaiting purchase approval.": {
+    "tr": "Satın alma onay bekliyor.",
+    "ru": "Покупка ожидает одобрения."
+  },
+  "No active subscription found.": {
+    "tr": "Aktif abonelik bulunamadı.",
+    "ru": "Активная подписка не найдена."
+  },
+  "Subscribe": {
+    "tr": "Abone ol",
+    "ru": "Подписаться"
+  },
+  "month": {
+    "tr": "ay",
+    "ru": "месяц"
   }
 }

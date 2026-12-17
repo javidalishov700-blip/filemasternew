@@ -57,3 +57,19 @@ iOS projesi Google’ın örnek uygulama kimliğini ve iOS geçiş reklamı biri
 Google UMP izin durumunu denetler. Gerektiğinde Ayarlar altında reklam gizliliği seçenekleri görünür. Uygulama kişiselleştirilmemiş reklam ister ve dosya içeriğini veya dosya adını reklam isteğine eklemez. Önizleme sunucusu açıkken `python tests/admob.py` ile taklit iOS köprüsünde davranışı sınayın. Gerçek reklam ekranını ve kapattıktan sonra uygulamaya dönüşü ayrıca cihazda doğrulayın.
 
 Mağazaya göndermeden önce AdMob’da iOS uygulamasını, geçiş reklamı birimini ve gerekli gizlilik mesajlarını yapılandırın. Uygulama kimliği `ios/App/App/Info.plist`, örnek reklam birimi `ads.js` içindedir. Canlı birime geçerken manuel test düğmesini kaldırın, gizlilik metinlerini ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre güncelleyin.
+
+## FileWing No Ads
+
+App Store Connect → FileWing → Monetization → Subscriptions bölümünde bir abonelik grubu oluşturun. Aylık otomatik yenilenen ürünün kimliği `app.dosyivo.mobile.noads.monthly` olmalıdır. Süreyi 1 ay ve ABD hedef fiyatını 6,99 USD seçin. Apple’ın döndürdüğü yerel fiyat gösterilir. Ürün mağazada yoksa satın alma kapalı kalır. Ücretli uygulama sözleşmesini, vergi ve banka bilgilerini kontrol edin. Ürün yerelleştirmelerini ve inceleme ekran görüntüsünü tamamlayın. İlk aboneliği uygulama sürümüyle incelemeye ekleyin.
+
+- EN • FileWing No Ads • Remove banners and full-screen ads for one month.
+- TR • FileWing Reklamsız • Banner ve tam ekran reklamlarını bir ay boyunca kaldır.
+- RU • FileWing без рекламы • Отключите баннеры и полноэкранную рекламу на месяц.
+
+Aktif abonelikte reklam yüklenmez. Ücretsiz kullanımda ana ekran ve favorilerde alt menünün altında 320 × 50 test banner’ı kullanılır. Düzenleme, dosya kaydetme, satın alma ve yazdırma sırasında banner gizlenir. İndirme için reklam izleme zorunluluğu yoktur. Canlı geçiş öncesi banner kimliğini de değiştirin. Abonelik ve reklam bilgilerini, gizlilik politikası bağlantısını ve [kullanım koşullarını](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) mağaza sayfasına ekleyin.
+
+TestFlight üzerinde önce taç simgesini açıp cihazın yerel fiyatını kontrol edin. Sandbox satın alımı, yeniden başlatma, geri yükleme, aboneliği yönetme, sürenin bitmesi ve reklamların geri gelmesini sınayın. `python tests/admob.py` bu akışların uygulama tarafını taklit edilmiş iOS yanıtlarıyla sınar.
+
+## TestFlight dağıtımı
+
+Codemagic ios-testflight iş akışı App Store Connect'e yükler. İç test grubu için otomatik dağıtımı açın veya gruba derlemeyi ekleyin. Dış beta incelemesi ayrı başlatılır. [Test bilgileri](https://appstoreconnect.apple.com/apps/6848387862/testflight/test-info) sayfasında Feedback Email ile Beta App Review Information bölümündeki ad, soyad, telefon ve e-posta alanlarını doldurun. Dış test grubuna işlenmiş derlemeyi ekleyip incelemeye gönderin.

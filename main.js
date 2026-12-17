@@ -61,6 +61,7 @@ import {
 } from "lucide";
 import { get, set, del, entries } from "idb-keyval";
 import { AdMob } from "@capacitor-community/admob";
+import { membership } from "./subscription";
 import { createAds } from "./ads";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
@@ -452,6 +453,27 @@ function cards() {
       "</p>";
   draw();
 }
+const mountPlan = ads && membership(ads);
+function syncBanner() {
+  ads?.banner(
+    tab < 2 &&
+      innerHeight >= 560 &&
+      innerWidth >= 320 &&
+      !document.hidden &&
+      !$("dialog[open]") &&
+      !document.activeElement?.matches("input, textarea"),
+  );
+}
+if (ads) {
+  new MutationObserver(syncBanner).observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["open"],
+  });
+  for (const event of ["focusin", "focusout", "resize", "visibilitychange"]) {
+    window.addEventListener(event, () => requestAnimationFrame(syncBanner));
+  }
+}
 function home() {
   release(main);
   nav.innerHTML =
@@ -534,6 +556,8 @@ function home() {
       }
     };
   }
+  mountPlan?.();
+  syncBanner();
   draw();
 }
 function action(key, k, icon, label) {
@@ -1174,4 +1198,3 @@ document.onclick = async (e) => {
   }
 };
 home();
-void ads?.preload();
