@@ -22,7 +22,7 @@ with sync_playwright() as pw:
       nativeCallback: (name,method,opts,cb)=>{if(name==="AdMob") window[opts.eventName]=cb; else window.onStatusChange=cb;return 1;},
       nativePromise: async (name, method, opts) => {
         if (name==="FileWingStore") {
-          if(method==="status") return {active:localStorage.owned==="yes",testFlight:window.beta===true};
+          if(method==="status") return {active:localStorage.owned==="yes"};
           if(method==="offer") return {prices:{monthly:"$4.99",yearly:"$29.99"}};
           if(method==="subscribe"){
             window.chosenPlan=opts.plan;
@@ -33,9 +33,6 @@ with sync_playwright() as pw:
           return;
         }
         calls.push(method);
-        if(window.inject===method) throw Object.assign(Error("mock"),{code:window.errorCode});
-        if(method==="initialize") window.initialization=opts;
-        if(method==="prepareInterstitial" && window.hold) await new Promise(r=>window.releaseAd=r);
         if(method==="showInterstitial" && window.fail) throw Error("Failed to present");
         if(method==="prepareInterstitial") window.full = opts;
         if(method==="showRewardVideoAd" && window.rejectShow) throw Error("Unavailable");
@@ -167,72 +164,3 @@ with sync_playwright() as pw:
     p.wait_for_selector("body.banner", state="detached")
     assert not errors, errors
     print("StoreKit entitlement changes passed")
-
-    # Same subscriber in a TestFlight installation. No live ad traffic.
-    p.add_init_script("window.beta=true")
-    p.reload(wait_until="networkidle")
-    p.click('[data-tab="3"]')
-    p.check('#testAd')
-    assert p.evaluate('calls') == []
-    def preview(kind):
-        p.click('[data-preview-ad="'+kind+'"]')
-    for method,code,expected in [
-        ("requestConsentInfo","UNIMPLEMENTED","BRIDGE"),
-        ("requestConsentInfo","","UMP"),
-        ("showConsentForm","","FORM"),
-        ("initialize","","SDK"),
-        ("prepareBanner","2","LOAD 2"),
-        ("showBanner","","SHOW"),
-    ]:
-        p.evaluate("([m,c])=>{window.inject=m;window.errorCode=c}",[method,code])
-        preview("banner")
-        p.wait_for_selector('[data-preview-ad=banner]:enabled')
-        assert f'[{expected}]' in p.inner_text('.ad-preview small')
-    p.evaluate("window.inject=null;calls.length=0")
-    preview("banner")
-    p.wait_for_selector('body.banner')
-    assert p.evaluate('initialization.initializeForTesting')
-    assert p.evaluate('banner.adId')=='ca-app-pub-3940256099942544/6300978111'
-    preview('interstitial')
-    p.wait_for_function("calls.includes('showInterstitial')")
-    assert p.evaluate('full.adId')=='ca-app-pub-3940256099942544/4411468910'
-    p.evaluate("window.interstitialAdDismissed()")
-    old = p.evaluate("[localStorage.adBreakUntil,localStorage.adCount,localStorage.lastAd]")
-    preview('rewarded')
-    p.wait_for_function("calls.includes('showRewardVideoAd')")
-    assert p.evaluate('unit.adId')=='ca-app-pub-3940256099942544/1712485313'
-    p.evaluate("window.onRewardedVideoAdDismissed()")
-    p.wait_for_selector('[data-preview-ad=rewarded]:enabled')
-    assert old == p.evaluate("[localStorage.adBreakUntil,localStorage.adCount,localStorage.lastAd]")
-    p.uncheck('#testAd')
-    p.wait_for_selector('body.banner', state='detached')
-    assert p.evaluate("calls.at(-1)")=="removeBanner"
-    p.check('#testAd')
-    p.evaluate("window.hold=true")
-    preview("interstitial")
-    p.wait_for_function("!!window.releaseAd")
-    p.click('[data-tab="0"]')
-    p.evaluate("window.releaseAd()")
-    p.wait_for_timeout(100)
-    assert p.evaluate("calls").count("showInterstitial")==1
-    p.click('.noAds')
-    p.wait_for_selector('#manage')
-    p.click('#dismiss')
-    p.click('[data-tab="3"]')
-    assert not p.is_checked('#testAd')
-    p.evaluate("window.revoked=true")
-    p.check('#testAd')
-    preview('banner')
-    p.wait_for_selector('[data-preview-ad=banner]:enabled')
-    assert "[CONSENT]" in p.inner_text(".ad-preview small")
-    assert p.evaluate("calls").count('showBanner')==1
-    assert not errors, errors
-    print("Subscriber TestFlight previews, consent, exit and reward isolation passed")
-
-    p.evaluate("localStorage.removeItem('owned');localStorage.removeItem('adBreakUntil')")
-    p.reload(wait_until="networkidle")
-    p.wait_for_selector("body.banner")
-    assert p.evaluate('banner.adId')=='ca-app-pub-3940256099942544/6300978111'
-    assert p.evaluate('full.adId')=='ca-app-pub-3940256099942544/4411468910'
-    assert not errors, errors
-    print("TestFlight automatic ads also use sample IDs")

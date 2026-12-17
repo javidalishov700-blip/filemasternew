@@ -1,12 +1,6 @@
 // FileWing iOS production ad units.
 const rewardUnit = "ca-app-pub-4448830215845263/9551426969";
 const interstitialUnit = "ca-app-pub-4448830215845263/7683811522";
-// Google iOS sample units. The plugin's isTesting override uses a different interstitial ID.
-const samples = {
-  banner: "ca-app-pub-3940256099942544/6300978111",
-  interstitial: "ca-app-pub-3940256099942544/4411468910",
-  rewarded: "ca-app-pub-3940256099942544/1712485313",
-};
 // Bound network loads only. Never time out a consent decision or award a video early.
 async function loadWithDeadline(request) {
   let timer;
@@ -56,11 +50,8 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     wantsBanner = false,
     banner = "none",
     generation = 0;
-  let testFlight = false, testing = false, previewBusy = false;
-  const sampleAds = () => testFlight || import.meta.env.DEV;
-  const canRequest = () => enabled || testing;
   const options = {
-    get adId() { return sampleAds() ? samples.banner : "ca-app-pub-4448830215845263/4612080574"; },
+    adId: "ca-app-pub-4448830215845263/4612080574",
     adSize: "BANNER",
     position: "BOTTOM_CENTER",
     npa: true,
@@ -114,7 +105,6 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
   }
   async function updateBanner() {
     if (
-      testing ||
       !read("firstOutput") ||
       !enabled ||
       !initialized ||
@@ -147,27 +137,24 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     }
   }
 
-  async function setup(requested, stage) {
+  async function setup(requested) {
     if (!allowed) {
       const token = generation;
-      stage?.("UMP");
-      let info = await loadWithDeadline(sdk.requestConsentInfo({}));
-      if (!canRequest() || changing || token !== generation) return false;
+      let info = await loadWithDeadline(sdk.requestConsentInfo());
+      if (!enabled || changing || token !== generation) return false;
       privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
       if (info.status === "REQUIRED") {
-        stage?.("FORM");
         if (!info.isConsentFormAvailable || (!idle() && !requested)) return false;
         info = await sdk.showConsentForm();
       }
-      if (!canRequest() || changing || token !== generation) return false;
+      if (!enabled || changing || token !== generation) return false;
       privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
       allowed = info.canRequestAds === true;
-      if (!allowed) { stage?.("CONSENT"); return false; }
+      if (!allowed) return false;
     }
     if (!initialized) {
-      stage?.("SDK");
       await sdk.initialize(
-        sampleAds() ? { initializeForTesting: true } : undefined,
+        import.meta.env.DEV ? { initializeForTesting: true } : undefined,
       );
       for (const event of [
         "interstitialAdDismissed",
@@ -182,7 +169,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       await sdk.addListener("interstitialAdShowed", () => started?.());
       initialized = true;
     }
-    return canRequest() && !changing && allowed;
+    return enabled && !changing && allowed;
   }
   let starting;
   function start(requested = false) {
@@ -193,16 +180,16 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       }));
   }
   function preload() {
-    if (testing || !enabled || changing) return Promise.resolve(false);
+    if (!enabled || changing) return Promise.resolve(false);
     if (loading) return loading;
     if (readyAt !== null && now() - readyAt < 50 * 60_000)
       return Promise.resolve(true);
     readyAt = null;
     loading = (async () => {
-      if (!(await start()) || testing) return false;
+      if (!(await start())) return false;
       void updateBanner();
       const token = generation;
-      await loadWithDeadline(sdk.prepareInterstitial({ adId: sampleAds() ? samples.interstitial : interstitialUnit, npa: true }));
+      await loadWithDeadline(sdk.prepareInterstitial({ adId: interstitialUnit, npa: true }));
       if (!enabled || changing || !allowed || token !== generation) return false;
       readyAt = now();
       return true;
@@ -214,8 +201,8 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     return loading;
   }
 
-  async function present(rewarded, preview = false) {
-    if (!canRequest() || document.hidden || changing || !allowed || finishAd)
+  async function present(rewarded) {
+    if (!enabled || document.hidden || changing || !allowed || finishAd)
       return false;
     let timer;
     const closed = new Promise((resolve) => {
@@ -239,8 +226,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
         ),
         timeout,
       ]);
-    } catch (error) {
-      if (preview) throw error;
+    } catch {
       return false;
     } finally {
       clearTimeout(timer);
@@ -250,7 +236,6 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
   function slot(tool) {
     if (
       !enabled ||
-      testing ||
       !conversions.has(tool) ||
       changing ||
       document.hidden ||
@@ -264,69 +249,6 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     return { day, today };
   }
   return {
-    distribution(isBeta) {
-      // Distribution is fixed for the lifetime of this installation's web view.
-      if (isBeta && !testFlight) {
-        testFlight = true;
-        document.dispatchEvent(new Event("filewing-testflight"));
-      }
-    },
-    get testFlight() { return testFlight; },
-    testMode(on) {
-      if (!testFlight || (on && (finishAd || changing || requestingReward || previewBusy))) return false;
-      if (testing === on) return true;
-      testing = on;
-      remove();
-      readyAt = rewardReady = null;
-      if (!on && !enabled) allowed = false;
-      return true;
-    },
-    async preview(kind) {
-      if (!testing || !testFlight || !Object.hasOwn(samples, kind) ||
-          previewBusy || finishAd || changing || !idle()) return "BUSY";
-      let phase = "BUSY";
-      previewBusy = true;
-      const token = generation;
-      const current = () => testing && token === generation && idle();
-      try {
-        await Promise.allSettled([starting, loading, rewardLoading]);
-        if (!current()) return "BUSY";
-        // Keep the failing stage instead of discarding native errors in start().
-        if (!(await setup(true, name => { phase = name; }))) return phase;
-        if (!current()) return "BUSY";
-        phase = "LOAD";
-        const sample = { adId: samples[kind], npa: true };
-        if (kind === "banner") {
-          if (banner === "shown") return true;
-          banner = "loading";
-          await loadWithDeadline(sdk.prepareBanner(options));
-          if (!current()) return "BUSY";
-          phase = "SHOW";
-          await sdk.showBanner(options);
-          if (!current()) return "BUSY";
-          banner = "shown";
-          document.body.classList.add("banner");
-          return true;
-        }
-        const rewarded = kind === "rewarded";
-        await loadWithDeadline(rewarded
-          ? sdk.prepareRewardVideoAd(sample)
-          : sdk.prepareInterstitial(sample));
-        // Manual previews never award time or update conversion / impression counters.
-        if (!current()) return "BUSY";
-        phase = "SHOW";
-        return await present(rewarded, true) || phase;
-      } catch (error) {
-        if (error?.code === "UNIMPLEMENTED" || /not implemented/i.test(error?.message)) return "BRIDGE";
-        if (error?.code === "REWARDED_AD_CANCELLED") return "SKIP";
-        if (error?.message === "Ad load timed out") return phase + " TIMEOUT";
-        const code = String(error?.code ?? "");
-        return /^-?\d{1,6}$/.test(code) ? phase + " " + code : phase;
-      } finally {
-        if (kind === "banner" && banner === "loading" && token === generation) remove();
-        previewBusy = false;
-      }
-    },
     mayShow(tool) {
       return !!slot(tool);
     },
@@ -339,14 +261,14 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       notify = fn;
     },
     async reward(stillHere) {
-      if (testing || !enabled || changing || finishAd || requestingReward) return false;
+      if (!enabled || changing || finishAd || requestingReward) return false;
       requestingReward = true;
       try {
         if (!(await start(true)) || !stillHere()) return false;
         if (!rewardReady || now() - rewardReady >= 50 * 60000) {
           const token = generation;
           rewardLoading = loadWithDeadline(sdk.prepareRewardVideoAd({
-            adId: sampleAds() ? samples.rewarded : rewardUnit,
+            adId: rewardUnit,
             npa: true,
           }));
           await rewardLoading;
@@ -374,7 +296,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       void updateBanner();
     },
     async privacy() {
-      if (testing || changing || !idle()) return false;
+      if (changing || !idle()) return false;
       changing = true;
       remove();
       try {

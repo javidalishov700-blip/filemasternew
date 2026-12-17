@@ -67,7 +67,6 @@ import {
 import { get, set, del, entries } from "idb-keyval";
 import { AdMob } from "@capacitor-community/admob";
 import { membership } from "./subscription";
-import { mountAdPreview } from "./ad-preview";
 import { createAds } from "./ads";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
@@ -530,11 +529,7 @@ if (ads) {
     window.addEventListener(event, () => requestAnimationFrame(syncBanner));
   }
 }
-document.addEventListener("filewing-testflight", () => {
-  if (tab === 3) mountAdPreview(main, ads);
-});
 function home() {
-  if (ads?.testFlight) ads.testMode(false);
   main.classList.toggle("listView", localStorage.layout !== "grid");
   release(main);
   nav.innerHTML =
@@ -603,7 +598,6 @@ function home() {
       (localStorage.keep === "no" ? "" : "checked") +
       `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://javidalishov700-blip.github.io/filemasternew/" target="_blank" rel="noopener">${t("Support")}</a><a href="https://javidalishov700-blip.github.io/filemasternew/privacy.html" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
-    mountAdPreview(main, ads);
     $("#language").parentElement.insertAdjacentHTML("afterbegin",ic("languages"));
     main.querySelectorAll(".settings a").forEach(link =>
       link.insertAdjacentHTML("beforeend",ic("arrow-up-right")));
