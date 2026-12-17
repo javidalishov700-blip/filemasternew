@@ -223,7 +223,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       !conversions.has(tool) ||
       changing ||
       document.hidden ||
-      completed < 2
+      (completed + 1) % 2 !== 0
     )
       return null;
     const time = now();
@@ -308,7 +308,6 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       }
       readyAt = null;
       if (await present(false)) {
-        completed = -1; // The upcoming successful conversion starts the next cycle at zero.
         write("lastAd", String(now()));
         write("adDay", day);
         write("adCount", String(today + 1));

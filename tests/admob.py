@@ -55,9 +55,10 @@ with sync_playwright() as pw:
         p.click('[data-id=doc]')
         p.set_input_files('input[type=file]', {"name":"hello.txt","mimeType":"text/plain","buffer":b"hi"})
         p.select_option('[name=to]',"docx")
+        shown = p.evaluate("calls").count("showInterstitial")
         p.click('.primary')
         if ad:
-            p.wait_for_function("calls.includes('showInterstitial')")
+            p.wait_for_function("n => calls.filter(c=>c==='showInterstitial').length === n", arg=shown+1)
             p.wait_for_timeout(100)
             assert not p.locator("dialog .success").count()
             p.evaluate("window.interstitialAdDismissed()")
@@ -68,23 +69,30 @@ with sync_playwright() as pw:
     p.wait_for_selector("body.banner")
     assert p.evaluate("banner.adId") == "ca-app-pub-3940256099942544/2934735716"
     assert p.evaluate("full.adId") == "ca-app-pub-3940256099942544/4411468910"
-    convert()
     assert "showInterstitial" not in p.evaluate("calls")
-    convert(True)
-    for _ in range(3): convert()
+    convert(True)  # 2
+    p.evaluate("localStorage.lastAd='0'")
+    convert()  # 3
     assert p.evaluate("calls").count("showInterstitial")==1
+    convert(True)  # 4
+    convert()
+    convert()  # 6: cooldown
+    assert p.evaluate("calls").count("showInterstitial")==2
     p.evaluate("localStorage.lastAd='0';localStorage.adCount='3'")
     convert()
-    assert p.evaluate("calls").count("showInterstitial")==1
-    p.evaluate("localStorage.adCount='1';window.fail=true")
-    convert()
+    convert()  # 8: daily cap
     assert p.evaluate("calls").count("showInterstitial")==2
+    p.evaluate("localStorage.adCount='2';window.fail=true")
+    convert()  # 9: no catch-up ad
+    assert p.evaluate("calls").count("showInterstitial")==2
+    convert()  # 10: failed presentation still allows conversion
+    assert p.evaluate("calls").count("showInterstitial")==3
     p.click('[data-tab="4"]')
     p.click('[data-job="note"]')
     p.fill('textarea[name=content]',"hello")
     p.click("#printText")
     p.wait_for_function("calls.includes('printFile')")
-    assert p.evaluate("calls").count("showInterstitial")==2
+    assert p.evaluate("calls").count("showInterstitial")==3
     p.on("dialog",lambda d:d.accept())
     p.click("#close")
     p.click('[data-tab="0"]')

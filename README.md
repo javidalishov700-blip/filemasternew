@@ -52,7 +52,7 @@ Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyala
 
 ## AdMob denemesi
 
-Google’ın iOS test kimlikleri gelir sağlamaz. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumdaki ilk iki dönüşümde tam ekran reklam yoktur. Sonraki her üç dönüşümde bir, işlem başlamadan önce hazır reklam gösterilebilir. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
+Google’ın iOS test kimlikleri gelir sağlamaz. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumda 2., 4., 6. ve sonraki çift numaralı dönüşümler başlamadan önce hazır tam ekran reklam gösterilebilir. Atlanan reklam tek numaralı dönüşüme kaydırılmaz. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
 
 Taç menüsünde isteğe bağlı bir ödüllü video 30 dakika reklamsız kullanım sağlar. Süre cihazda saklanır ve uygulama kapalıyken de geçer. Videoyu reddetmek veya tamamlamamak hiçbir aracı kilitlemez. Aylık abonelik aktifse reklam SDK'sı için başlatma isteği yapılmaz.
 
