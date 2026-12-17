@@ -1,6 +1,6 @@
 // Google iOS demo unit. The plugin's isTesting override uses an Android ID.
-const rewardUnit = "ca-app-pub-3940256099942544/1712485313";
-const testUnit = "ca-app-pub-3940256099942544/4411468910";
+const rewardUnit = "ca-app-pub-4448830215845263/9551426969";
+const testUnit = "ca-app-pub-4448830215845263/7683811522";
 const conversions = new Set([
   "read",
   "image",
@@ -36,7 +36,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     banner = "none",
     generation = 0;
   const options = {
-    adId: "ca-app-pub-3940256099942544/2934735716",
+    adId: "ca-app-pub-4448830215845263/4612080574",
     adSize: "BANNER",
     position: "BOTTOM_CENTER",
     npa: true,

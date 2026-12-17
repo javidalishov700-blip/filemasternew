@@ -4,7 +4,7 @@ import plistlib
 from pathlib import Path
 
 info = plistlib.loads(Path("ios/App/App/Info.plist").read_bytes())
-assert info["GADApplicationIdentifier"] == "ca-app-pub-3940256099942544~1458002511"
+assert info["GADApplicationIdentifier"] == "ca-app-pub-4448830215845263~4155630055"
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     p = browser.new_page(locale="tr", viewport={"width": 375, "height": 812})
@@ -67,8 +67,8 @@ with sync_playwright() as pw:
         p.wait_for_function("!document.querySelector('dialog .success')")
     convert()
     p.wait_for_selector("body.banner")
-    assert p.evaluate("banner.adId") == "ca-app-pub-3940256099942544/2934735716"
-    assert p.evaluate("full.adId") == "ca-app-pub-3940256099942544/4411468910"
+    assert p.evaluate("banner.adId") == "ca-app-pub-4448830215845263/4612080574"
+    assert p.evaluate("full.adId") == "ca-app-pub-4448830215845263/7683811522"
     assert "showInterstitial" not in p.evaluate("calls")
     convert(True)  # 2
     p.evaluate("localStorage.lastAd='0'")
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     p.evaluate("window.skip=false")
     p.click("#reward")
     p.wait_for_function("calls.filter(c=>c==='showRewardVideoAd').length===2")
-    assert p.evaluate("unit.adId") == "ca-app-pub-3940256099942544/1712485313"
+    assert p.evaluate("unit.adId") == "ca-app-pub-4448830215845263/9551426969"
     p.evaluate("window.onRewardedVideoAdDismissed()")
     p.wait_for_selector("#remaining")
     assert p.evaluate("localStorage.adBreakUntil-Date.now()>1790000")

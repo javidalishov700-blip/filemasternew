@@ -1,6 +1,6 @@
 # FileWing — PDF ve Dosya Araçları
 
-iOS 16+ için İngilizce, Türkçe ve Rusça destekli Capacitor uygulaması. iOS sürümünde Google AdMob test reklamları bulunur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
+iOS 16+ için İngilizce, Türkçe ve Rusça destekli Capacitor uygulaması. iOS sürümünde Google AdMob reklamları bulunur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
 
 ## Geliştirme
 
@@ -52,13 +52,13 @@ Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyala
 
 ## AdMob denemesi
 
-Google’ın iOS test kimlikleri gelir sağlamaz. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumda 2., 4., 6. ve sonraki çift numaralı dönüşümler başlamadan önce hazır tam ekran reklam gösterilebilir. Atlanan reklam tek numaralı dönüşüme kaydırılmaz. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
+AdMob kimlikleri projeye bağlandı. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumda 2., 4., 6. ve sonraki çift numaralı dönüşümler başlamadan önce hazır tam ekran reklam gösterilebilir. Atlanan reklam tek numaralı dönüşüme kaydırılmaz. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
 
 Taç menüsünde isteğe bağlı bir ödüllü video 30 dakika reklamsız kullanım sağlar. Süre cihazda saklanır ve uygulama kapalıyken de geçer. Videoyu reddetmek veya tamamlamamak hiçbir aracı kilitlemez. Aylık abonelik aktifse reklam SDK'sı için başlatma isteği yapılmaz.
 
 Google UMP izin durumunu denetler. Gerektiğinde Ayarlar altında reklam gizliliği seçenekleri görünür. Uygulama kişiselleştirilmemiş reklam ister ve dosya içeriğini veya dosya adını reklam isteğine eklemez. Önizleme sunucusu açıkken `python tests/admob.py` ile taklit iOS köprüsünde davranışı sınayın. Gerçek reklam ekranını ve kapattıktan sonra uygulamaya dönüşü ayrıca cihazda doğrulayın.
 
-Mağazaya göndermeden önce AdMob’da iOS uygulamasını, banner, geçiş ve ödüllü reklam birimlerini ve gerekli gizlilik mesajlarını yapılandırın. Uygulama kimliği `ios/App/App/Info.plist`, örnek reklam birimi `ads.js` içindedir. Canlı birime geçerken gizlilik metinlerini ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre güncelleyin.
+AdMob’da iOS uygulamasını, banner, geçiş ve ödüllü reklam birimlerini oluşturup kimlikleri projeye bağladık. Uygulama kimliği `ios/App/App/Info.plist`, reklam birimleri `ads.js` içindedir. Reklamlar ilk saatlerde sınırlı görünebilir. Gizlilik mesajlarını ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre tamamlayın.
 
 ## FileWing No Ads
 
