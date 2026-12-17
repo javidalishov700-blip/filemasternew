@@ -60,6 +60,8 @@ import {
   ArchiveRestore,
 } from "lucide";
 import { get, set, del, entries } from "idb-keyval";
+import { AdMob } from "@capacitor-community/admob";
+import { createAds } from "./ads";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -324,6 +326,18 @@ const escape = (s) =>
     .replaceAll('"', "&quot;");
 const size = (n) =>
   n < 1e6 ? Math.ceil(n / 1024) + " KB" : (n / 1e6).toFixed(1) + " MB";
+let privacyRequired = false;
+const ads =
+  Capacitor.getPlatform() === "ios"
+    ? createAds(
+        AdMob,
+        () => !busy && !document.hidden && !$("dialog[open]"),
+        (required) => {
+          privacyRequired = required;
+          if ($("#adPrivacy")) $("#adPrivacy").hidden = !required;
+        },
+      )
+    : null;
 let tab = 0,
   cat = t("All"),
   stars = JSON.parse(localStorage.stars || "[]"),
@@ -504,7 +518,7 @@ function home() {
     main.innerHTML +=
       `<h3>${t("Settings")}</h3><article class="settings"><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. When downloading, the host sees your IP and the requested URL. No ads or tracking.")}</p><small>FileWing · 1.0</small></article>`;
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><button id="testAd">${t("Show test ad")}</button><p role="status" id="adStatus"></p>` : ""}<small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
     $("#language").value = localStorage.language || "";
     $("#language").onchange = (e) => {
@@ -1034,6 +1048,7 @@ modal.oncancel = (e) => {
   if (busy || !discard()) e.preventDefault();
 };
 modal.onclose = () => {
+  if (outputs.length && modal.querySelector(".success")) ads?.closed(active);
   release(modal);
   if (tab === 4) bindPrinter(main);
   recent();
@@ -1048,6 +1063,20 @@ modal.onclose = () => {
 document.onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || busy) return;
+  if (ads && (b.id === "testAd" || b.id === "adPrivacy")) {
+    const status = $("#adStatus");
+    status.textContent = "…";
+    b.disabled = true;
+    const success =
+      b.id === "testAd"
+        ? await ads.preview(() => b.isConnected)
+        : await ads.privacy();
+    status.textContent = success
+      ? ""
+      : t("Unavailable right now. Try again later.");
+    b.disabled = false;
+    return;
+  }
   const d = b.dataset;
   if (b.id === "close" && discard()) modal.close();
   if (d.tab) {
@@ -1145,3 +1174,4 @@ document.onclick = async (e) => {
   }
 };
 home();
+void ads?.preload();

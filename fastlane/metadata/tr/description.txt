@@ -1,4 +1,4 @@
-Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlenir. Hesap veya reklam yok.
+Dosyanı seç, FileWing uyumlu araçları göstersin. Dosyalar cihazında işlenir. Hesap gerekmez.
 
 • DOCX paragraflarını düzenle. Desteklenen PDF’lerde seçilebilir metinleri değiştir ve görselleri yenile.
 • Dosya adını dışa aktarmadan önce değiştir. Favorilerini ana ekrandan aç ve son dosyanla çalışmaya devam et.

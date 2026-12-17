@@ -1,6 +1,6 @@
 # FileWing — PDF ve Dosya Araçları
 
-iOS 16+ için İngilizce, Türkçe ve Rusça destekli Capacitor uygulaması. Sunucu ve reklam SDK'sı yoktur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
+iOS 16+ için İngilizce, Türkçe ve Rusça destekli Capacitor uygulaması. iOS sürümünde Google AdMob test reklamları bulunur. Dönüşümler cihazda çalışır. İndirme aracı izin verilen doğrudan HTTPS medya adreslerine bağlanır.
 
 ## Geliştirme
 
@@ -49,3 +49,11 @@ Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyala
 - Kalite seçimi için bağlantıdaki dosya önce cihaza alınır. MB tahmini süre ve hedef bit hızından hesaplanır. Kaynak ve cihaz kodekleri sonucu etkiler. iOS video ayarları en boy oranını koruyan üst sınırlardır. Büyük videolar bellek sınırlarına takılabilir.
 - Test için mevcut Python bağımlılıklarına Pillow ve openpyxl ekleyin. FFmpeg ve FFprobe gerekir. Önizleme çalışırken `python tests/office.py` ile XLSX, tarama filtreleri, baskıya hazırlanan sayfalar ve sesli MP4 ile MP3 çıktıları denetlenir.
 - iOS doğrulaması için Codemagic ios-check sonrasında TestFlight üzerinde kamera izni, tarama ve iptal, OCR, AirPrint yazıcı seçimi, onay ve iptal, gerçek baskı ve AVFoundation video çıktısını cihazda sınayın.
+
+## AdMob denemesi
+
+iOS projesi Google’ın örnek uygulama kimliğini ve iOS geçiş reklamı birimini kullanır. Test reklamları gelir sağlamaz. TestFlight’ta internet bağlantısıyla Ayarlar → Test reklamını göster seçeneğini deneyin. Otomatik reklam, oturum içinde üç uygun dönüşümün sonuç ekranı kapatıldıktan sonra ve önceki gösterimden en az üç dakika geçmişse gösterilir. Reklam hazır değilse işlem beklemez. Düzenleme, tarama ve yazdırma bu sayaca dahil değildir.
+
+Google UMP izin durumunu denetler. Gerektiğinde Ayarlar altında reklam gizliliği seçenekleri görünür. Uygulama kişiselleştirilmemiş reklam ister ve dosya içeriğini veya dosya adını reklam isteğine eklemez. Önizleme sunucusu açıkken `python tests/admob.py` ile taklit iOS köprüsünde davranışı sınayın. Gerçek reklam ekranını ve kapattıktan sonra uygulamaya dönüşü ayrıca cihazda doğrulayın.
+
+Mağazaya göndermeden önce AdMob’da iOS uygulamasını, geçiş reklamı birimini ve gerekli gizlilik mesajlarını yapılandırın. Uygulama kimliği `ios/App/App/Info.plist`, örnek reklam birimi `ads.js` içindedir. Canlı birime geçerken manuel test düğmesini kaldırın, gizlilik metinlerini ve App Store Connect veri beyanlarını kullanılan SDK ve ayarlara göre güncelleyin.

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@capacitor-community/admob": "9.1.0",
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/filesystem": "^9.0.0",

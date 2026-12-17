@@ -227,10 +227,6 @@
     "tr": "Gizlilik",
     "ru": "Конфиденциальность"
   },
-  "Files are processed on your device. When downloading, the host sees your IP and the requested URL. No ads or tracking.": {
-    "tr": "Dosyalar cihazınızda işlenir. Linkten indirme sırasında ilgili sunucu IP adresinizi ve istediğiniz adresi görür. Reklam ve takip yoktur.",
-    "ru": "Файлы обрабатываются на устройстве. При скачивании сервер видит ваш IP и запрошенный адрес. Без рекламы и отслеживания."
-  },
   "Delete all saved files?": {
     "tr": "Tüm yerel çıktılar silinsin mi?",
     "ru": "Удалить все сохранённые файлы?"
@@ -922,5 +918,21 @@
   "Could not open DOCX.": {
     "tr": "DOCX açılamadı.",
     "ru": "Не удалось открыть DOCX."
+  },
+  "Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.": {
+    "tr": "Dosyalar cihazında işlenir. İndirme sunucusu IP adresini ve istenen bağlantıyı görür. iOS’ta Google AdMob, kişiselleştirilmemiş test reklamları için IP adresini, cihaz bilgilerini, tanılama verilerini ve reklam etkileşimlerini işleyebilir.",
+    "ru": "Файлы обрабатываются на устройстве. Сервер загрузки видит ваш IP и запрошенный адрес. На iOS Google AdMob может обрабатывать IP, сведения об устройстве, диагностику и взаимодействия с неперсонализированной тестовой рекламой."
+  },
+  "Show test ad": {
+    "tr": "Test reklamını göster",
+    "ru": "Показать тестовую рекламу"
+  },
+  "Ad privacy options": {
+    "tr": "Reklam gizliliği seçenekleri",
+    "ru": "Настройки конфиденциальности рекламы"
+  },
+  "Unavailable right now. Try again later.": {
+    "tr": "Şu anda kullanılamıyor. Daha sonra tekrar dene.",
+    "ru": "Сейчас недоступно. Попробуйте позже."
   }
 }
