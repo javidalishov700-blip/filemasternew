@@ -1042,5 +1042,57 @@
   "This PDF is locked. Open an unlocked copy to edit it.": {
     "tr": "Bu PDF kilitli. Düzenlemek için kilidi açık bir kopyasını seç.",
     "ru": "PDF защищён паролем. Выберите разблокированную копию."
+  },
+  "No Ads": {
+    "tr": "Reklamsız",
+    "ru": "Без рекламы"
+  },
+  "Unzip": {
+    "tr": "ZIP aç",
+    "ru": "Распаковать"
+  },
+  "File exceeds the 100 MB limit.": {
+    "tr": "Dosya 100 MB sınırını aşıyor.",
+    "ru": "Файл превышает лимит 100 МБ."
+  },
+  "Download failed. The server may block browser downloads.": {
+    "tr": "İndirme başarısız. Sunucu tarayıcıdan indirmeyi engelliyor olabilir.",
+    "ru": "Не удалось скачать. Сервер может блокировать загрузку из браузера."
+  },
+  "Camera unavailable": {
+    "tr": "Kamera kullanılamıyor.",
+    "ru": "Камера недоступна."
+  },
+  "20 pages maximum": {
+    "tr": "En fazla 20 sayfa eklenebilir.",
+    "ru": "Максимум 20 страниц."
+  },
+  "AirPrint unavailable": {
+    "tr": "AirPrint kullanılamıyor.",
+    "ru": "AirPrint недоступен."
+  },
+  "Cannot print this file": {
+    "tr": "Bu dosya yazdırılamıyor.",
+    "ru": "Не удаётся напечатать этот файл."
+  },
+  "Invalid video": {
+    "tr": "Geçersiz video.",
+    "ru": "Недопустимое видео."
+  },
+  "Unsupported MP4 preset": {
+    "tr": "Desteklenmeyen MP4 ayarı.",
+    "ru": "Неподдерживаемый профиль MP4."
+  },
+  "MP4 export failed": {
+    "tr": "MP4 dışa aktarma başarısız.",
+    "ru": "Не удалось экспортировать MP4."
+  },
+  "Invalid image": {
+    "tr": "Geçersiz görsel.",
+    "ru": "Недопустимое изображение."
+  },
+  "Invalid file": {
+    "tr": "Geçersiz dosya.",
+    "ru": "Недопустимый файл."
   }
 }

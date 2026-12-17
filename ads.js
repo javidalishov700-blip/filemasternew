@@ -153,7 +153,9 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       if (!allowed) return false;
     }
     if (!initialized) {
-      await sdk.initialize();
+      await sdk.initialize(
+        import.meta.env.DEV ? { initializeForTesting: true } : undefined,
+      );
       for (const event of [
         "interstitialAdDismissed",
         "onRewardedVideoAdDismissed",

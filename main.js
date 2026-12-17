@@ -596,7 +596,7 @@ function home() {
     main.innerHTML +=
       `<h3>${t("Settings")}</h3><article class="settings"><label>${ic("house")} ${t("Home layout")}<select id="layout"><option value="list">${t("List")}</option><option value="grid">${t("Grid")}</option></select></label><label>${ic("file-text")} ${t("New documents")}<select id="defaultDoc"><option>PDF</option><option>DOCX</option><option>TXT</option></select></label><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label></article><h3>${t("My files")}</h3><article class="settings"><button data-tab="2">${ic("folder-open")} ${t("Recent")} <span id="usage">…</span>${ic("chevron-right")}</button><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button></article><h3>${t("Privacy")}</h3><article class="settings"><details><summary>${t("Processed on device")}</summary><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p></details>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/support.md" target="_blank" rel="noopener">${t("Support")}</a><a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://javidalishov700-blip.github.io/filemasternew/" target="_blank" rel="noopener">${t("Support")}</a><a href="https://javidalishov700-blip.github.io/filemasternew/privacy.html" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
     $("#language").parentElement.insertAdjacentHTML("afterbegin",ic("languages"));
     main.querySelectorAll(".settings a").forEach(link =>
@@ -844,7 +844,8 @@ function form(id, kind) {
       .join("") +
     "</select></label>";
   let opts = formats?.split(" ");
-  if (id === "table" && files.length && ext(files[0]) !== "csv") opts = ["csv"];
+  if (id === "table" && files.length)
+    opts = opts.filter((x) => x !== ext(files[0]));
   if (id === "doc" && files.length)
     opts = opts.filter((x) => x !== ext(files[0]));
   if (
@@ -1046,7 +1047,7 @@ function form(id, kind) {
       try {
         await printFiles([new File([root.elements.content.value], "Note.txt")]);
       } catch (e) {
-        $("#error").textContent = e.message;
+        $("#error").textContent = t(e.message);
       }
     };
   if (id === "link") bindLinks(root);
@@ -1061,7 +1062,7 @@ function form(id, kind) {
         const o = await run("link", [], { url: root.elements.url.value });
         if (btn.isConnected) openQuality(o);
       } catch (err) {
-        root.querySelector("#error").textContent = err.message;
+        root.querySelector("#error").textContent = t(err.message);
       } finally {
         btn.disabled = false;
         root.querySelector(".primary").disabled = false;
@@ -1202,6 +1203,7 @@ async function submit(e) {
                     ...params,
                     readScan: params.ocr && native ? readScan : null,
                     marks: editor?.marks,
+                    onProgress: (n) => (btn.textContent = n + "%"),
                   });
     outputs = [r].flat();
     if (!outputs.length) throw Error(t("Empty archive."));
@@ -1225,7 +1227,7 @@ async function submit(e) {
     results();
     ads?.completed(active);
   } catch (err) {
-    $("#error").textContent = err.message + t(" • Check your file or link.");
+    $("#error").textContent = t(err.message) + t(" • Check your file or link.");
     btn.disabled = false;
     btn.textContent = t("Try again");
     $("#close").disabled = false;

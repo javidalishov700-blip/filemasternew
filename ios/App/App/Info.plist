@@ -8,6 +8,17 @@
     <true/>
     <key>NSCameraUsageDescription</key>
     <string>Scan paper documents into PDFs or extract printed text on this device.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save exported photos and videos to your photo library.</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>SKAdNetworkItems</key>
+    <array>
+        <dict>
+            <key>SKAdNetworkIdentifier</key>
+            <string>cstr6suwn9.skadnetwork</string>
+        </dict>
+    </array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleLocalizations</key>
@@ -39,7 +50,7 @@
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
