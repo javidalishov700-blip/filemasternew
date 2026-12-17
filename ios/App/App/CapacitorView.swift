@@ -210,15 +210,15 @@ public final class NoAdsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = ["status", "offer", "subscribe", "restore", "manage"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
-    private let productID = "app.dosyivo.mobile.noads.monthly"
+    private let productIDs = ["monthly": "app.dosyivo.mobile.noads.monthly", "yearly": "app.dosyivo.mobile.noads.yearly"]
     private var updates: Task<Void, Never>?
-    private var displayedProduct: Product?
+    private var displayedProducts: [String: Product] = [:]
 
     public override func load() {
         updates = Task { [weak self] in
             for await result in StoreKit.Transaction.updates {
                 guard let self else { return }
-                if case .verified(let transaction) = result, transaction.productID == self.productID {
+                if case .verified(let transaction) = result, self.productIDs.values.contains(transaction.productID) {
                     self.notifyListeners("changed", data: [:])
                     await transaction.finish()
                 }
@@ -233,7 +233,7 @@ public final class NoAdsPlugin: CAPPlugin, CAPBridgedPlugin {
             // StoreKit includes subscribers in billing grace period here.
             for await result in StoreKit.Transaction.currentEntitlements {
                 guard case .verified(let transaction) = result,
-                      transaction.productID == productID,
+                      productIDs.values.contains(transaction.productID),
                       transaction.revocationDate == nil, !transaction.isUpgraded else { continue }
                 call.resolve(["active": true])
                 return
@@ -244,31 +244,34 @@ public final class NoAdsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func offer(_ call: CAPPluginCall) {
         Task { @MainActor in
-            displayedProduct = nil
+            displayedProducts.removeAll()
             do {
-                guard let product = try await Product.products(for: [productID]).first,
-                      product.type == .autoRenewable,
-                      let period = product.subscription?.subscriptionPeriod,
-                      period.unit == .month, period.value == 1 else {
-                    call.reject("Monthly product unavailable")
-                    return
+                let products = try await Product.products(for: Array(productIDs.values))
+                var prices: [String: String] = [:]
+                for (plan, id) in productIDs {
+                    guard let product = products.first(where: { $0.id == id }),
+                          product.type == .autoRenewable,
+                          let period = product.subscription?.subscriptionPeriod,
+                          period.value == 1,
+                          period.unit == (plan == "monthly" ? .month : .year) else { continue }
+                    displayedProducts[plan] = product
+                    prices[plan] = product.displayPrice
                 }
-                displayedProduct = product
-                call.resolve(["price": product.displayPrice])
+                call.resolve(["prices": prices])
             } catch { call.reject("App Store unavailable") }
         }
     }
 
     @objc func subscribe(_ call: CAPPluginCall) {
         Task { @MainActor in
-            guard let product = displayedProduct else {
+            guard let plan = call.getString("plan"), let product = displayedProducts[plan] else {
                 call.reject("Load the offer first")
                 return
             }
             do {
                 switch try await product.purchase() {
                 case .success(.verified(let transaction)):
-                    guard transaction.productID == productID else {
+                    guard transaction.productID == product.id else {
                         call.reject("Unexpected product")
                         return
                     }

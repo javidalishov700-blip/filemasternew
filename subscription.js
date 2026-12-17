@@ -33,11 +33,11 @@ export function membership(ads) {
           }),
         )
       : "";
-    panel.querySelector("#buy").hidden = !!active;
+    panel.querySelector("#offers").hidden = !!active;
     panel.querySelector("#manage").hidden = !active;
     panel.querySelector("#plan").textContent = active
-      ? t("Your monthly subscription is active.")
-      : t("One monthly subscription removes all banners and full-screen ads.");
+      ? t("Your subscription is active.")
+      : t("One subscription removes all banners and full-screen ads.");
     panel.querySelector("#renewal").hidden = !!active;
   }
   async function refresh() {
@@ -59,22 +59,24 @@ export function membership(ads) {
     box.setAttribute("aria-labelledby", "planName");
     box.innerHTML = `<button id="dismiss" aria-label="${t("Close")}">×</button>
       <div class="medal"></div><h2 id="planName">FileWing <em>No Ads</em></h2>
-      <p id="plan"></p><button id="buy" disabled>…</button>
+      <p id="plan"></p><div id="offers"><button id="buy" disabled>…</button><button id="yearly" hidden disabled></button></div>
       <button id="manage">${t("Manage subscription")}</button>
-      <p id="renewal">${t("Charged to your Apple Account. Renews monthly unless canceled at least 24 hours before renewal in App Store subscriptions.")}</p>
+      <p id="renewal">${t("Charged to your Apple Account. Renews automatically unless canceled at least 24 hours before renewal in App Store subscriptions.")}</p>
       <button id="reward"><span>▷</span> ${t("Watch 1 video for 30 ad-free minutes")}</button>
       <p id="remaining"></p>
       <p role="status"></p><button id="restore">${t("Restore purchases")}</button>
       <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">${t("Terms of use")}</a>
       <details><summary>${t("Privacy policy")}</summary><p>${t("Files stay on your device unless you share them. Download hosts receive your IP and URL. Google AdMob may process IP, device, diagnostic and interaction data for non-personalized ads. Apple handles billing. FileWing checks subscription status on your device and does not receive payment details.")}</p>
-      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple</a></details>`;
+      <a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">FileWing</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple</a></details>`;
     box.querySelector(".medal").append(createElement(Crown));
     const status = box.querySelector('[role="status"]'),
       buy = box.querySelector("#buy");
-    let price = "",
+    const yearly = box.querySelector("#yearly");
+    let prices = {},
       pending = false;
     function buttons() {
-      buy.disabled = pending || !price;
+      buy.disabled = pending || !prices.monthly;
+      yearly.disabled = pending || !prices.yearly;
       for (const id of ["restore", "manage", "reward"])
         box.querySelector("#" + id).disabled = pending;
     }
@@ -101,14 +103,16 @@ export function membership(ads) {
         }
         if (id === "manage") await store.manage();
         if (id === "restore") await store.restore();
-        if (id === "buy") {
-          const { result } = await store.subscribe();
+        if (id === "buy" || id === "yearly") {
+          const { result } = await store.subscribe({
+            plan: id === "yearly" ? "yearly" : "monthly",
+          });
           if (result === "pending")
             status.textContent = t("Awaiting purchase approval.");
           if (result !== "verified") return;
         }
         await refresh();
-        if (active === null || (id === "buy" && !active))
+        if (active === null || (["buy", "yearly"].includes(id) && !active))
           status.textContent = t(unavailable);
         if (id === "restore" && active === false)
           status.textContent = t("No active subscription found.");
@@ -125,13 +129,18 @@ export function membership(ads) {
     store
       .offer()
       .then((offer) => {
-        if (!offer.price) throw Error();
-        price = offer.price;
-        buy.textContent = t("Subscribe") + " · " + price + " / " + t("month");
+        prices = offer.prices || {};
+        if (!prices.monthly && !prices.yearly) throw Error();
+        buy.hidden = !prices.monthly;
+        yearly.hidden = !prices.yearly;
+        buy.textContent =
+          t("Subscribe") + " · " + prices.monthly + " / " + t("month");
+        yearly.textContent =
+          t("Subscribe") + " · " + prices.yearly + " / " + t("year");
         buttons();
       })
       .catch(() => {
-        buy.textContent = t("Monthly plan unavailable");
+        buy.textContent = t("Plans unavailable");
       });
   }
   void store.addListener("changed", refresh).catch(() => {});

@@ -12,5 +12,5 @@ Turn a stack of photos into one PDF, fix a typo or convert a video to MP3. Choos
 
 Export a copy to keep it. Recent files can be turned off in Settings. Available in English, Turkish and Russian.
 
-All tools are available free with ads. Watch an optional video for 30 ad-free minutes or choose FileWing No Ads. The monthly subscription renews automatically until canceled in your Apple Account settings.
+All tools are available free with ads. Watch an optional video for 30 ad-free minutes or choose FileWing No Ads. The monthly or yearly subscription renews automatically until canceled in your Apple Account settings.
 https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

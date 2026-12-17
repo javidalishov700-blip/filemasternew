@@ -1,6 +1,6 @@
-// Google iOS demo unit. The plugin's isTesting override uses an Android ID.
+// FileWing iOS production ad units.
 const rewardUnit = "ca-app-pub-4448830215845263/9551426969";
-const testUnit = "ca-app-pub-4448830215845263/7683811522";
+const interstitialUnit = "ca-app-pub-4448830215845263/7683811522";
 const conversions = new Set([
   "read",
   "image",
@@ -173,7 +173,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     loading = (async () => {
       if (!(await start())) return false;
       void updateBanner();
-      await sdk.prepareInterstitial({ adId: testUnit, npa: true });
+      await sdk.prepareInterstitial({ adId: interstitialUnit, npa: true });
       if (!enabled || changing) return false;
       readyAt = now();
       return true;

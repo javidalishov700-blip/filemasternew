@@ -11,6 +11,11 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     errors=[]
     p.on('pageerror',lambda e: errors.append(e))
     p.goto('http://localhost:4174')
+    assert p.locator('#quick button').evaluate_all('buttons=>buttons.map(b=>b.dataset.shortcut)') == ['edit','scan','photos','print']
+    p.click('#gotIt')
+    p.reload()
+    p.wait_for_selector('#quick')
+    assert not p.locator('#gotIt').count()
     p.click('[data-cat=PDF]')
     for query,tool in [('MP4 → MP3','sound'),('PDF to Word','read'),('Word to PDF','doc'),('jpg pdf','photos'),('pdf jpg','raster')]:
         p.fill('#search',query)

@@ -13,13 +13,15 @@ FileWing sorgusunda ABD, Birleşik Krallık, Almanya, Türkiye ve Rusya sonuçla
 
 İlk mağaza görsellerinde sırasıyla imza ekleme, PDF metnini Word'e aktarma ve görselleri tek PDF yapma akışlarını gerçek bir iPhone üzerinde gösterin. Aşağıdaki görseller tarayıcı önizlemeleridir.
 
-[English](en.png) · [Русский](ru.png) · [Türkçe](tr.png)
+[English](screens/en) · [Русский](screens/ru) · [Türkçe](screens/tr)
+
+`python tests/store_views.py` ve `python tests/store_views.py --ipad` ile iPhone ve iPad boyutunda yerelleştirilmiş önizlemeler üretilebilir.
 
 Yayın sonrasında App Store Connect Analytics'te App Store Search kaynağını ülke bazında izleyin. Gösterimler, ürün sayfası görüntülemeleri, ilk indirmeler ve dönüşüm oranını karşılaştırın. Ekran görüntüsü denemelerinde tek değişkeni değiştirin.
 
 ## İlk yayın ve tanıtım
 
-[No Ads penceresi](no-ads-tr.png) simüle edilmiş fiyat içeren bir arayüz kontrolüdür. Mağaza için gerçek ürünü ve cihaz görüntülerini kullanın. Aylık 6,99 USD hedef fiyattır. Ülkeye göre fiyatı StoreKit sağlar. Fiyat ve reklam sıklığı için henüz gerçek kullanıcı verisi yok.
+[No Ads penceresi](no-ads-tr.png) simüle edilmiş fiyat içeren bir arayüz kontrolüdür. Mağaza için gerçek ürünü ve cihaz görüntülerini kullanın. Hedef fiyat aylık 4,99 USD ve yıllık 29,99 USD. Deneme süresi yok. Ülkeye göre fiyatı StoreKit sağlar. Fiyat ve reklam sıklığı için henüz gerçek kullanıcı verisi yok.
 
 ### Ekran görüntüsü sırası
 

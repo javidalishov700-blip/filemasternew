@@ -21,6 +21,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     para=document.add_paragraph('My ')
     para.add_run('document').bold=True
     document.add_picture(str(pic))
+    document.add_table(rows=1,cols=1).cell(0,0).text='Cell'
     document.add_paragraph('Keep this text')
     document.save(word)
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -41,6 +42,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.locator('#word textarea').first.fill('My article')
     result=Document(BytesIO(export()))
     assert result.paragraphs[0].text=='My article'
+    assert result.paragraphs[0].runs[1].bold and result.paragraphs[0].runs[1].text=='article'
+    assert result.tables[0].cell(0,0).text=='Cell'
     assert result.paragraphs[-1].text=='Keep this text'
     assert len(result.inline_shapes)==1
     p.click('[data-id=edit]')
@@ -52,6 +55,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.click('#redo')
     p.click('#next')
     p.wait_for_selector('.paper canvas')
+    assert p.is_visible('#pdfNotice')
     assert p.locator('.paper').bounding_box()['width']<p.locator('.paper').bounding_box()['height']
     with fitz.open(stream=export(),filetype='pdf') as result:
         assert [page.rotation for page in result]==[90,0]

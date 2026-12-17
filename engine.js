@@ -45,9 +45,9 @@ export async function pdfReader(f) {
     .promise;
 }
 export async function render(page, scale) {
-  const v = page.getViewport({ scale }),
-    c = canvas(v.width, v.height);
+  const v = page.getViewport({ scale });
   if (v.width * v.height > 16000000) fail(t("Page too large."));
+  const c = canvas(v.width, v.height);
   await page.render({ viewport: v, canvasContext: c.getContext("2d") }).promise;
   return c;
 }
@@ -301,6 +301,7 @@ export async function run(
           else await addCanvas(out, c, 0.65);
           c.width = 0;
         }
+        page.cleanup();
       }
       if (id === "read") {
         if (!lines.join("").trim()) fail(t("No selectable text found."));

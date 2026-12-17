@@ -50,7 +50,7 @@ Sonuç kartındaki kalemle adı değiştirin. Biçim uzantısı korunur. Dosyala
 - Test için mevcut Python bağımlılıklarına Pillow ve openpyxl ekleyin. FFmpeg ve FFprobe gerekir. Önizleme çalışırken `python tests/office.py` ile XLSX, tarama filtreleri, baskıya hazırlanan sayfalar ve sesli MP4 ile MP3 çıktıları denetlenir.
 - iOS doğrulaması için Codemagic ios-check sonrasında TestFlight üzerinde kamera izni, tarama ve iptal, OCR, AirPrint yazıcı seçimi, onay ve iptal, gerçek baskı ve AVFoundation video çıktısını cihazda sınayın.
 
-## AdMob denemesi
+## AdMob
 
 AdMob kimlikleri projeye bağlandı. İlk çıktıdan sonra ana sayfada ve dolu favorilerde 320 × 50 banner gösterilebilir. Her oturumda 2., 4., 6. ve sonraki çift numaralı dönüşümler başlamadan önce hazır tam ekran reklam gösterilebilir. Atlanan reklam tek numaralı dönüşüme kaydırılmaz. Sınır cihazda üç dakika arayla takvim günü başına en fazla üç gösterimdir. Yüklenmemiş veya gösterilemeyen reklam işlemi durdurmaz. Tarama, yazdırma, düzenleme, kaydetme ve indirme sırasında otomatik tam ekran reklam gösterilmez.
 
@@ -62,15 +62,17 @@ AdMob’da iOS uygulamasını, banner, geçiş ve ödüllü reklam birimlerini o
 
 ## FileWing No Ads
 
-App Store Connect → FileWing → Monetization → Subscriptions bölümünde bir abonelik grubu oluşturun. Aylık otomatik yenilenen ürünün kimliği `app.dosyivo.mobile.noads.monthly` olmalıdır. Süreyi 1 ay ve ABD hedef fiyatını 6,99 USD seçin. Apple’ın döndürdüğü yerel fiyat gösterilir. Ürün mağazada yoksa satın alma kapalı kalır. Ücretli uygulama sözleşmesini, vergi ve banka bilgilerini kontrol edin. Ürün yerelleştirmelerini ve inceleme ekran görüntüsünü tamamlayın. İlk aboneliği uygulama sürümüyle incelemeye ekleyin.
+App Store Connect → FileWing → Monetization → Subscriptions bölümünde bir abonelik grubu oluşturun. Aynı grubun aynı erişim seviyesinde iki otomatik yenilenen ürün tanımlayın. Aylık `app.dosyivo.mobile.noads.monthly` için ABD fiyatı 4,99 USD, yıllık `app.dosyivo.mobile.noads.yearly` için 29,99 USD seçin. Deneme teklifi eklemeyin. Apple’ın döndürdüğü yerel fiyat gösterilir. Ürün mağazada yoksa satın alma kapalı kalır. Ücretli uygulama sözleşmesini, vergi ve banka bilgilerini kontrol edin. Ürün yerelleştirmelerini ve inceleme ekran görüntüsünü tamamlayın. İlk aboneliği uygulama sürümüyle incelemeye ekleyin.
 
-- EN • FileWing No Ads • Remove banners and full-screen ads for one month.
-- TR • FileWing Reklamsız • Banner ve tam ekran reklamlarını bir ay boyunca kaldır.
-- RU • FileWing без рекламы • Отключите баннеры и полноэкранную рекламу на месяц.
+- EN • FileWing No Ads • Remove banners and full-screen ads during your subscription.
+- TR • FileWing Reklamsız • Banner ve tam ekran reklamlarını abonelik boyunca kaldır.
+- RU • FileWing без рекламы • Отключите баннеры и полноэкранную рекламу на время подписки.
 
-Aktif abonelikte reklam yüklenmez. Ücretsiz kullanımda ana ekran ve favorilerde alt menünün altında 320 × 50 test banner’ı kullanılır. Düzenleme, dosya kaydetme, satın alma ve yazdırma sırasında banner gizlenir. Canlı geçiş öncesi banner kimliğini de değiştirin. Abonelik ve reklam bilgilerini, gizlilik politikası bağlantısını ve [kullanım koşullarını](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) mağaza sayfasına ekleyin.
+Aktif abonelikte reklam yüklenmez. Ücretsiz kullanımda ana ekran ve favorilerde alt menünün altında 320 × 50 banner’ı kullanılır. Düzenleme, dosya kaydetme, satın alma ve yazdırma sırasında banner gizlenir. Abonelik ve reklam bilgilerini, gizlilik politikası bağlantısını ve [kullanım koşullarını](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) mağaza sayfasına ekleyin.
 
 TestFlight üzerinde önce taç simgesini açıp cihazın yerel fiyatını kontrol edin. Sandbox satın alımı, yeniden başlatma, geri yükleme, aboneliği yönetme, sürenin bitmesi ve reklamların geri gelmesini sınayın. `python tests/admob.py` bu akışların uygulama tarafını taklit edilmiş iOS yanıtlarıyla sınar.
+
+[Destek](site/support.md) ve [gizlilik](site/privacy.md) sayfalarının bağlantıları her dilin fastlane/metadata dizinindedir. Siteyi kendi alan adınızda yayımlarsanız app-ads.txt dosyasını alan adının köküne koyun. AdMob uygulama doğrulaması için bu alanı mağazada geliştirici sitesi olarak kullanın.
 
 ## TestFlight dağıtımı
 

@@ -307,7 +307,9 @@ tools.splice(3, 0, [
   t("Docs"),
   "docx",
   "",
-  t("Edit text by paragraph. Changed text may use the surrounding style."),
+  t(
+    "Edit paragraph text, including table cells. Mixed styles and layout can change. Check the exported copy.",
+  ),
 ]);
 tools.unshift(
   ...tools.splice(
@@ -385,7 +387,7 @@ const shortNames = {
   rename: "Rename",
 };
 function shortcuts() {
-  const ids = [...new Set([...stars, "scan", "edit", "sheet", "print"])]
+  const ids = [...new Set([...stars, "edit", "scan", "photos", "print"])]
     .filter((id) => tools.some((tool) => tool[0] === id))
     .slice(0, 4);
   return ids
@@ -525,7 +527,7 @@ function home() {
       (tab
         ? ""
         : `<div id="welcome"><section><div><h2>${ic("sparkles")}${t("Smart pick")}</h2><p>${t("Select a file for instant tool suggestions.")}</p><button data-id="auto">${ic("plus")} ${t("Choose file")}</button></div><img alt="" src="/art.svg"></section>
- <div id="quick" aria-label="${t("Quick access")}"></div><div id="last"></div></div>`) +
+ <div id="quick" aria-label="${t("Quick access")}"></div><div id="last"></div>${localStorage.welcomeSeen ? "" : `<aside class="intro"><button id="gotIt" aria-label="${t("Close")}">${ic("x")}</button><strong>${t("Your files stay on this device")}</strong><p>${t("Choose a file to see matching tools. Export a copy to keep it. All tools are free with ads. Tap the crown for No Ads.")}</p></aside>`}</div>`) +
       '<h3 id="listTitle">' +
       (tab ? t("Favorites") : t("All tools")) +
       '</h3><div class="chips">' +
@@ -563,7 +565,7 @@ function home() {
     main.innerHTML +=
       `<h3>${t("Settings")}</h3><article class="settings"><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<small>FileWing · 1.0</small></article>`;
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/support.md" target="_blank" rel="noopener">${t("Support")}</a><a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
     $("#language").value = localStorage.language || "";
     $("#language").onchange = (e) => {
@@ -755,6 +757,10 @@ function form(id, kind) {
   let [, title, , , group, types, formats, hint] = tools.find(
     (t) => t[0] === id,
   ) || ["", t("Choose file"), "", "", "", "*"];
+  if (id === "edit" && !files.length)
+    hint = t(
+      "Edit selectable text and images. Fonts and spacing may change. Scans may be a single image. Use an unlocked PDF.",
+    );
   if (kind === "photo") {
     title = t("Print photos");
     types = pics;
@@ -957,6 +963,16 @@ function form(id, kind) {
     picker.onchange = () => {
       if (picker.files.length) {
         if (busy) return;
+        const incoming = [...picker.files];
+        const total = [...(multi ? files : []), ...incoming].reduce(
+          (sum, f) => sum + f.size,
+          0,
+        );
+        if (total > 100e6) {
+          $("#error").textContent = t("Select up to 100 MB in total.");
+          picker.value = "";
+          return;
+        }
         if (
           (wordEditor?.dirty ||
             sheetEditor?.dirty ||
@@ -1126,6 +1142,11 @@ document.onclick = async (e) => {
     return;
   }
   const d = b.dataset;
+  if (b.id === "gotIt") {
+    localStorage.welcomeSeen = "1";
+    b.closest("aside").remove();
+    return;
+  }
   if (b.id === "close" && discard()) modal.close();
   if (d.tab) {
     tab = +d.tab;

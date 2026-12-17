@@ -23,7 +23,7 @@ function replaceText(nodes, value) {
     const old = node.textContent,
       next = pos + old.length;
     let text = old.slice(0, Math.max(0, start - pos));
-    if (!inserted && next >= start) {
+    if (!inserted && (next > start || node === nodes.at(-1))) {
       text += value.slice(start, value.length - end);
       inserted = true;
     }

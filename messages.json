@@ -1,4 +1,5 @@
 {
+  "Support": { "tr": "Destek", "ru": "Поддержка" },
   "PDF to Word": {
     "tr": "PDF’ten Word’e",
     "ru": "PDF в Word"
@@ -907,10 +908,6 @@
     "tr": "Word paragraflarını düzenle",
     "ru": "Изменить абзацы Word"
   },
-  "Edit text by paragraph. Changed text may use the surrounding style.": {
-    "tr": "Metni paragraf paragraf düzenle. Değişen yazı çevresindeki biçimi alabilir.",
-    "ru": "Правьте текст по абзацам. Изменения могут наследовать соседний стиль."
-  },
   "Paragraph": {
     "tr": "Paragraf",
     "ru": "Абзац"
@@ -918,10 +915,6 @@
   "Could not open DOCX.": {
     "tr": "DOCX açılamadı.",
     "ru": "Не удалось открыть DOCX."
-  },
-  "Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized test ads.": {
-    "tr": "Dosyalar cihazında işlenir. İndirme sunucusu IP adresini ve istenen bağlantıyı görür. iOS’ta Google AdMob, kişiselleştirilmemiş test reklamları için IP adresini, cihaz bilgilerini, tanılama verilerini ve reklam etkileşimlerini işleyebilir.",
-    "ru": "Файлы обрабатываются на устройстве. Сервер загрузки видит ваш IP и запрошенный адрес. На iOS Google AdMob может обрабатывать IP, сведения об устройстве, диагностику и взаимодействия с неперсонализированной тестовой рекламой."
   },
   "Ad privacy options": {
     "tr": "Reklam gizliliği seçenekleri",
@@ -935,21 +928,21 @@
     "tr": "Reklamsız",
     "ru": "Без рекламы"
   },
-  "Your monthly subscription is active.": {
-    "tr": "Aylık aboneliğin aktif.",
-    "ru": "Ваша ежемесячная подписка активна."
+  "Your subscription is active.": {
+    "tr": "Aboneliğin aktif.",
+    "ru": "Ваша подписка активна."
   },
-  "One monthly subscription removes all banners and full-screen ads.": {
-    "tr": "Aylık abonelikle tüm banner ve tam ekran reklamlarını kaldır.",
-    "ru": "Ежемесячная подписка убирает все баннеры и полноэкранную рекламу."
+  "One subscription removes all banners and full-screen ads.": {
+    "tr": "Abonelikle tüm banner ve tam ekran reklamlarını kaldır.",
+    "ru": "Подписка убирает все баннеры и полноэкранную рекламу."
   },
   "Manage subscription": {
     "tr": "Aboneliği yönet",
     "ru": "Управление подпиской"
   },
-  "Charged to your Apple Account. Renews monthly unless canceled at least 24 hours before renewal in App Store subscriptions.": {
-    "tr": "Ücret Apple hesabından alınır. Yenilemeden en az 24 saat önce App Store aboneliklerinden iptal etmezsen her ay otomatik yenilenir.",
-    "ru": "Оплата через Аккаунт Apple. Подписка продлевается каждый месяц, если не отменить её в App Store минимум за 24 часа до продления."
+  "Charged to your Apple Account. Renews automatically unless canceled at least 24 hours before renewal in App Store subscriptions.": {
+    "tr": "Ücret Apple hesabından alınır. Yenilemeden en az 24 saat önce App Store aboneliklerinden iptal etmezsen otomatik yenilenir.",
+    "ru": "Оплата через Аккаунт Apple. Подписка продлевается автоматически, если не отменить её в App Store минимум за 24 часа до продления."
   },
   "Restore purchases": {
     "tr": "Satın alımları geri yükle",
@@ -979,6 +972,7 @@
     "tr": "Abone ol",
     "ru": "Подписаться"
   },
+  "year": { "tr": "yıl", "ru": "год" },
   "month": {
     "tr": "ay",
     "ru": "месяц"
@@ -1003,12 +997,40 @@
     "tr": "Ödül alınamadı. Tüm araçları kullanmaya devam edebilirsin.",
     "ru": "Награда не получена. Все инструменты по-прежнему доступны."
   },
-  "Monthly plan unavailable": {
-    "tr": "Aylık plan şu anda kullanılamıyor",
-    "ru": "Месячная подписка недоступна"
+  "Plans unavailable": {
+    "tr": "Planlar şu anda kullanılamıyor",
+    "ru": "Подписки недоступны"
   },
   "A short ad may appear before this conversion.": {
     "tr": "Dönüşümden önce kısa bir reklam gösterilebilir.",
     "ru": "Перед конвертацией может появиться короткая реклама."
+  },
+  "Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.": {
+    "tr": "Dosyalar cihazında işlenir. İndirme sunucusu IP adresini ve istenen bağlantıyı görür. iOS’ta Google AdMob, kişiselleştirilmemiş reklamlar için IP adresini, cihaz bilgilerini, tanılama verilerini ve reklam etkileşimlerini işleyebilir.",
+    "ru": "Файлы обрабатываются на устройстве. Сервер загрузки видит ваш IP и запрошенный адрес. На iOS Google AdMob может обрабатывать IP, сведения об устройстве, диагностику и взаимодействия с неперсонализированной рекламой."
+  },
+  "Edit paragraph text, including table cells. Mixed styles and layout can change. Check the exported copy.": {
+    "tr": "Tablo hücreleri dahil paragraf metinlerini düzenle. Karışık biçimler ve sayfa düzeni değişebilir. Kaydettiğin kopyayı kontrol et.",
+    "ru": "Редактируйте абзацы и текст в таблицах. Стили и разметка могут измениться. Проверьте сохранённую копию."
+  },
+  "Your files stay on this device": {
+    "tr": "Dosyaların bu cihazda kalır",
+    "ru": "Файлы остаются на устройстве"
+  },
+  "Choose a file to see matching tools. Export a copy to keep it. All tools are free with ads. Tap the crown for No Ads.": {
+    "tr": "Dosyanı seç, uygun araçları gör. Kalıcı kopya için dışa aktar. Tüm araçlar reklamlarla ücretsiz. Reklamları kaldırmak için taca dokun.",
+    "ru": "Выберите файл, чтобы увидеть подходящие инструменты. Экспортируйте копию для хранения. Все инструменты бесплатны с рекламой. Нажмите на корону, чтобы убрать рекламу."
+  },
+  "Edit selectable text and images. Fonts and spacing may change. Scans may be a single image. Use an unlocked PDF.": {
+    "tr": "Seçilebilir yazı ve görselleri düzenle. Yazı tipi ve aralıklar değişebilir. Tarama tek görsel olabilir. Kilidi açık bir PDF seç.",
+    "ru": "Редактируйте выделяемый текст и изображения. Шрифты и интервалы могут измениться. Скан может быть одним изображением. Выберите PDF без пароля."
+  },
+  "No editable text on this page. Add text here or use PDF to Word with OCR on iPhone.": {
+    "tr": "Bu sayfada düzenlenebilir metin yok. Yazı ekleyebilir veya iPhone’da PDF’ten Word’e aracında metin tanımayı kullanabilirsin.",
+    "ru": "На странице нет редактируемого текста. Добавьте текст или используйте распознавание в инструменте PDF в Word на iPhone."
+  },
+  "This PDF is locked. Open an unlocked copy to edit it.": {
+    "tr": "Bu PDF kilitli. Düzenlemek için kilidi açık bir kopyasını seç.",
+    "ru": "PDF защищён паролем. Выберите разблокированную копию."
   }
 }

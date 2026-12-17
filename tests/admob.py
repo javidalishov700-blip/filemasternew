@@ -23,8 +23,9 @@ with sync_playwright() as pw:
       nativePromise: async (name, method, opts) => {
         if (name==="FileWingStore") {
           if(method==="status") return {active:localStorage.owned==="yes"};
-          if(method==="offer") return {price:"$6.99"};
+          if(method==="offer") return {prices:{monthly:"$4.99",yearly:"$29.99"}};
           if(method==="subscribe"){
+            window.chosenPlan=opts.plan;
             if(window.response==="verified") localStorage.owned="yes";
             return {result:window.response};
           }
@@ -98,11 +99,12 @@ with sync_playwright() as pw:
     p.click('[data-tab="0"]')
     p.click(".noAds")
     p.wait_for_selector("#buy:enabled")
-    assert "$6.99 / ay" in p.inner_text("#buy")
+    assert "$4.99 / ay" in p.inner_text("#buy")
+    assert "$29.99 / yıl" in p.inner_text("#yearly")
     for value in ["cancelled","pending"]:
         p.evaluate(f"window.response='{value}'")
         p.click("#buy")
-        assert p.is_visible("#buy")
+        assert p.is_visible("#buy") and p.evaluate("window.chosenPlan")=="monthly"
     p.evaluate("window.offline=true")
     p.click("#reward")
     p.wait_for_selector("#reward:enabled")
@@ -133,8 +135,9 @@ with sync_playwright() as pw:
     p.reload(wait_until="networkidle")
     p.click(".noAds")
     p.evaluate("window.response='verified'")
-    p.click("#buy")
+    p.click("#yearly")
     p.wait_for_selector("#manage")
+    assert p.evaluate("window.chosenPlan")=="yearly"
     assert "removeBanner" in p.evaluate("calls")
     p.click("#dismiss")
     p.reload(wait_until="networkidle")
@@ -153,7 +156,7 @@ with sync_playwright() as pw:
     p.click("#restore")
     p.wait_for_selector("#manage")
     assert p.evaluate("calls").pop()=="removeBanner"
-    print("Monthly purchase, cancellation, pending, restart and restore passed")
+    print("Yearly purchase, cancellation, pending, restart and restore passed")
     p.click("#dismiss")
     p.evaluate("localStorage.removeItem('owned'); window.onStatusChange()")
     p.wait_for_selector("body.banner")

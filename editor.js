@@ -30,7 +30,7 @@ export function openEditor(root, file) {
  <select id="align" aria-label="${t("Align")}"><option value="left">${t("Left")}</option><option value="center">${t("Center")}</option><option value="right">${t("Right")}</option></select>
  </div>
  <label id="widthBox" hidden>${t("Width")}<input type="range" min="3" max="100" value="48"></label>
- <p id="help"></p><div class="paper"></div>`;
+ <p id="help"></p><p id="pdfNotice" role="status" hidden></p><div class="paper"></div>`;
   const find = (s) => root.querySelector(s);
   const prev = find("#prev"),
     next = find("#next"),
@@ -407,6 +407,9 @@ export function openEditor(root, file) {
     signature = "";
     paper.replaceChildren();
     counter.textContent = "…";
+    const notice = find("#pdfNotice");
+    notice.hidden = true;
+    root.closest("form").querySelector(".primary").disabled = true;
     try {
       if (!pdf) {
         await loadFont();
@@ -428,8 +431,19 @@ export function openEditor(root, file) {
       }
       const p = await pdf.getPage(n);
       view = p.getViewport({ scale: 1 });
-      items = model?.objects(n, view) || [];
+      try {
+        items = model?.objects(n, view) || [];
+      } catch {
+        items = [];
+      }
+      if (!items.some((item) => item.mode === "text")) {
+        notice.textContent = t(
+          "No editable text on this page. Add text here or use PDF to Word with OCR on iPhone.",
+        );
+        notice.hidden = false;
+      }
       original = await render(p, 1600 / Math.max(view.width, view.height));
+      p.cleanup();
       if (disposed) return;
       base = original.cloneNode();
       base.getContext("2d").drawImage(original, 0, 0);
@@ -443,13 +457,19 @@ export function openEditor(root, file) {
       prev.disabled = n === 1;
       next.disabled = n === pdf.numPages;
       select(null);
+      root.closest("form").querySelector(".primary").disabled = false;
       if (!model)
         help.textContent = t(
           "Object editing unavailable. You can still add text and images.",
         );
     } catch (e) {
       if (!disposed) {
-        paper.textContent = t("Could not open PDF.");
+        paper.textContent =
+          e.name === "PasswordException"
+            ? t("This PDF is locked. Open an unlocked copy to edit it.")
+            : t("Could not open PDF.");
+        prev.disabled = n <= 1;
+        next.disabled = !pdf || n >= pdf.numPages;
         console.warn(e);
       }
     } finally {
