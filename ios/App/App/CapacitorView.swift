@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import AdMobPlugin
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -17,6 +18,10 @@ import Vision
 final class FileWingController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        // Keep a static reference even when release linking strips runtime-only classes.
+        if let bridge, bridge.plugin(withName: "AdMob") == nil {
+            bridge.registerPluginInstance(AdMobPlugin())
+        }
         bridge?.registerPluginInstance(PaperPlugin())
         bridge?.registerPluginInstance(NoAdsPlugin())
     }

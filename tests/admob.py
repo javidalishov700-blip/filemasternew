@@ -33,6 +33,7 @@ with sync_playwright() as pw:
           return;
         }
         calls.push(method);
+        if(window.inject===method) throw Object.assign(Error("mock"),{code:window.errorCode});
         if(method==="initialize") window.initialization=opts;
         if(method==="prepareInterstitial" && window.hold) await new Promise(r=>window.releaseAd=r);
         if(method==="showInterstitial" && window.fail) throw Error("Failed to present");
@@ -175,6 +176,19 @@ with sync_playwright() as pw:
     assert p.evaluate('calls') == []
     def preview(kind):
         p.click('[data-preview-ad="'+kind+'"]')
+    for method,code,expected in [
+        ("requestConsentInfo","UNIMPLEMENTED","BRIDGE"),
+        ("requestConsentInfo","","UMP"),
+        ("showConsentForm","","FORM"),
+        ("initialize","","SDK"),
+        ("prepareBanner","2","LOAD 2"),
+        ("showBanner","","SHOW"),
+    ]:
+        p.evaluate("([m,c])=>{window.inject=m;window.errorCode=c}",[method,code])
+        preview("banner")
+        p.wait_for_selector('[data-preview-ad=banner]:enabled')
+        assert f'[{expected}]' in p.inner_text('.ad-preview small')
+    p.evaluate("window.inject=null;calls.length=0")
     preview("banner")
     p.wait_for_selector('body.banner')
     assert p.evaluate('initialization.initializeForTesting')
@@ -210,6 +224,7 @@ with sync_playwright() as pw:
     p.check('#testAd')
     preview('banner')
     p.wait_for_selector('[data-preview-ad=banner]:enabled')
+    assert "[CONSENT]" in p.inner_text(".ad-preview small")
     assert p.evaluate("calls").count('showBanner')==1
     assert not errors, errors
     print("Subscriber TestFlight previews, consent, exit and reward isolation passed")

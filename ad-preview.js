@@ -1,5 +1,17 @@
 import { t } from "./i18n";
 
+const failures = {
+  BRIDGE: "The iOS AdMob plugin is unavailable.",
+  UMP: "Google consent check failed. Check your connection and AdMob privacy settings.",
+  FORM: "Google consent form unavailable.",
+  CONSENT: "Google has not enabled ad requests.",
+  SDK: "AdMob could not start.",
+  LOAD: "The test ad could not load.",
+  SHOW: "The test ad could not be displayed.",
+  SKIP: "Video closed before completion.",
+  BUSY: "Return to Settings and retry.",
+};
+
 export function mountAdPreview(main, ads) {
   if (!ads?.testFlight || main.querySelector("#testAd")) return;
   const card = document.createElement("article");
@@ -38,9 +50,10 @@ export function mountAdPreview(main, ads) {
     const buttons = controls.querySelectorAll("button");
     buttons.forEach(button => button.disabled = true);
     message(t("Loading test ad…"));
-    const ok = await ads.preview(kind);
+    const result = await ads.preview(kind);
     buttons.forEach(button => button.disabled = false);
     if (toggle.checked && card.isConnected)
-      message(ok ? t("Test ad shown.") : t("Test ad unavailable or closed early."));
+      message(result === true ? t("Test ad shown.") :
+        `[${result}] ${t(failures[result.split(" ")[0]])}`);
   };
 }

@@ -147,22 +147,25 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     }
   }
 
-  async function setup(requested) {
+  async function setup(requested, stage) {
     if (!allowed) {
       const token = generation;
-      let info = await loadWithDeadline(sdk.requestConsentInfo());
+      stage?.("UMP");
+      let info = await loadWithDeadline(sdk.requestConsentInfo({}));
       if (!canRequest() || changing || token !== generation) return false;
       privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
       if (info.status === "REQUIRED") {
+        stage?.("FORM");
         if (!info.isConsentFormAvailable || (!idle() && !requested)) return false;
         info = await sdk.showConsentForm();
       }
       if (!canRequest() || changing || token !== generation) return false;
       privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
       allowed = info.canRequestAds === true;
-      if (!allowed) return false;
+      if (!allowed) { stage?.("CONSENT"); return false; }
     }
     if (!initialized) {
+      stage?.("SDK");
       await sdk.initialize(
         sampleAds() ? { initializeForTesting: true } : undefined,
       );
@@ -211,7 +214,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     return loading;
   }
 
-  async function present(rewarded) {
+  async function present(rewarded, preview = false) {
     if (!canRequest() || document.hidden || changing || !allowed || finishAd)
       return false;
     let timer;
@@ -236,7 +239,8 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
         ),
         timeout,
       ]);
-    } catch {
+    } catch (error) {
+      if (preview) throw error;
       return false;
     } finally {
       clearTimeout(timer);
@@ -279,21 +283,27 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     },
     async preview(kind) {
       if (!testing || !testFlight || !Object.hasOwn(samples, kind) ||
-          previewBusy || finishAd || changing || !idle()) return false;
+          previewBusy || finishAd || changing || !idle()) return "BUSY";
+      let phase = "BUSY";
       previewBusy = true;
       const token = generation;
       const current = () => testing && token === generation && idle();
       try {
         await Promise.allSettled([starting, loading, rewardLoading]);
-        if (!current() || !(await start(true)) || !current()) return false;
+        if (!current()) return "BUSY";
+        // Keep the failing stage instead of discarding native errors in start().
+        if (!(await setup(true, name => { phase = name; }))) return phase;
+        if (!current()) return "BUSY";
+        phase = "LOAD";
         const sample = { adId: samples[kind], npa: true };
         if (kind === "banner") {
           if (banner === "shown") return true;
           banner = "loading";
           await loadWithDeadline(sdk.prepareBanner(options));
-          if (!current()) return false;
+          if (!current()) return "BUSY";
+          phase = "SHOW";
           await sdk.showBanner(options);
-          if (!current()) return false;
+          if (!current()) return "BUSY";
           banner = "shown";
           document.body.classList.add("banner");
           return true;
@@ -303,9 +313,15 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
           ? sdk.prepareRewardVideoAd(sample)
           : sdk.prepareInterstitial(sample));
         // Manual previews never award time or update conversion / impression counters.
-        return current() && await present(rewarded);
-      } catch {
-        return false;
+        if (!current()) return "BUSY";
+        phase = "SHOW";
+        return await present(rewarded, true) || phase;
+      } catch (error) {
+        if (error?.code === "UNIMPLEMENTED" || /not implemented/i.test(error?.message)) return "BRIDGE";
+        if (error?.code === "REWARDED_AD_CANCELLED") return "SKIP";
+        if (error?.message === "Ad load timed out") return phase + " TIMEOUT";
+        const code = String(error?.code ?? "");
+        return /^-?\d{1,6}$/.test(code) ? phase + " " + code : phase;
       } finally {
         if (kind === "banner" && banner === "loading" && token === generation) remove();
         previewBusy = false;
