@@ -1415,3 +1415,111 @@ body.banner main {
   margin-top: 9px;
   background: #fff2ce;
 }
+.desk {display:flex; gap:10px; margin-top:16px}
+.desk button {flex:1; background:#edeaff; color:var(--purple); min-height:48px; padding:8px}
+.desk button:last-child {background:var(--purple); color:white}
+#quick button {background:transparent; border:none}
+#quick .quick {box-shadow:none}
+.listView #grid {grid-template-columns:1fr; gap:0; border-radius:18px; overflow:hidden}
+.listView #grid article {border:0; border-bottom:1px solid var(--line); border-radius:0}
+.listView .card {display:grid; min-height:0; align-content:center; grid-template-columns:42px 1fr; gap:3px 12px; padding:14px 50px 14px 14px; transform:none}
+.settings a {text-decoration:none; color:var(--purple)}
+.settings a svg {margin-left:auto}
+.listView .badge {grid-row:span 2; margin:0; width:42px; height:42px}
+.listView .card strong,.listView .card small {margin:0; padding:0}
+.listView .star {top:50%; transform:translateY(-50%); width:42px; height:42px}
+.settings {gap:0; padding:4px 16px}
+.settings > :not([hidden]) {display:flex; gap:10px; align-items:center; min-height:52px; padding:10px 0; border-bottom:1px solid var(--line); background:none; border-radius:0; text-align:left}
+.settings > details:not([hidden]) {display:block; padding-top:15px}
+.settings > :last-child {border:none}
+.settings select {margin:0 0 0 auto; width:auto; max-width:55%; font-size:16px}
+.settings #keep {order:1; margin-left:auto; width:22px; height:22px; accent-color:var(--purple)}
+/* Shared surfaces and format colors */
+:root {
+  --purple:#394cce;
+  --line:#e4e8f0;
+  background:#f4f6fa;
+  color:#132039;
+}
+.brand {letter-spacing:-.9px}
+.search input {border-radius:14px; background:white}
+.desk button {background:#e4e9fc; border-radius:14px; font-size:15px}
+.desk button:last-child {background:#3449cc}
+#quick {
+  margin-top:14px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:19px;
+  gap:0;
+  padding:5px 2px;
+}
+#quick button {flex-direction:column; font-size:12px; gap:7px; padding:10px 2px}
+[data-shortcut], .card {--ink:#4055bd}
+:is([data-shortcut],[data-id]):is([data-shortcut="edit"],[data-id="edit"],[data-shortcut="merge"],[data-id="merge"],[data-id="compress"],[data-shortcut="compress"]) {--ink:#d73a47}
+:is([data-shortcut="sheet"],[data-id="sheet"],[data-shortcut="scan"],[data-id="scan"],[data-id="table"],[data-shortcut="table"]) {--ink:#00866d}
+:is([data-shortcut="image"],[data-id="image"],[data-shortcut="photos"],[data-id="photos"],[data-id="video"],[data-shortcut="video"]) {--ink:#8250cc}
+:is([data-id="word"],[data-id="read"],[data-shortcut="word"],[data-shortcut="read"]) {--ink:#1966c8}
+#quick .quick, .card .badge, .print-center .quick {
+  color:var(--ink,#3449cc);
+  background:color-mix(in srgb,currentColor 8%,white);
+  box-shadow:none;
+  border-radius:12px;
+}
+#quick .quick {background:transparent; width:40px; height:40px}
+#quick .quick svg {width:36px; height:36px}
+.card .badge .glyph {width:29px; height:29px}
+.listView #grid {border:1px solid var(--line)}
+.listView .card strong {font-size:15px; letter-spacing:-.35px}
+.listView .card small {font-size:12px; color:#657088}
+.listView .star svg {width:19px; stroke-width:1.65}
+.chips button {background:transparent; border:none; border-radius:10px}
+.chips .chosen {color:white; background:#192941}
+.chips {gap:3px}
+nav button svg {stroke-width:1.8}
+nav button.active {color:var(--purple)}
+nav button.active svg {fill:#e3e8ff}
+.settings, .print-center > button, .row {border-radius:16px}
+.settings select {border:none; background:#f4f6fa; color:var(--purple); padding:9px}
+.settings #keep {
+  appearance:none; border:0; padding:0; border-radius:20px;
+  width:44px; height:26px; flex:none; background:#c6ccda;
+}
+.settings #keep:checked {background:var(--purple)}
+.settings #keep:before {
+  content:""; display:block; width:22px; height:22px; background:white;
+  border-radius:50%; margin:2px; box-shadow:0 1px 3px #182c5050;
+}
+.settings #keep:checked:before {transform:translateX(18px)}
+@media(max-width:1000px){
+  nav [data-tab] svg, nav [data-tab="4"].active svg {
+    margin:0; padding:0; width:23px; height:23px; background:none;
+    box-shadow:none; color:inherit; border-radius:0;
+  }
+  nav button.active {background:transparent}
+  nav {box-shadow:0 -5px 20px #22325506}
+}
+@media(min-width:900px){
+  .listView #grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #quick button {flex-direction:row; font-size:14px}
+}
+#usage {margin-left:auto}
+#clear {color:#bc3346}
+form .upload {border:0; padding:16px; overflow-wrap:anywhere}
+.sources:not(:empty) {display:grid; gap:5px; font-size:13px; color:#656579}
+.sources button {text-align:left; display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:#f6f6fa}
+.sources {min-width:0; grid-template-columns:minmax(0,1fr)}
+.thumbnail {width:40px; height:48px; object-fit:contain; background:#f4f6fa; border-radius:6px}
+.selected:has(.thumbnail) {flex-wrap:wrap}
+.selected:has(.thumbnail) span {min-width:65px}
+.selected button, #close, .actions button {min-width:44px; min-height:44px}
+.upload svg, form .primary svg {flex-shrink:0}
+.upload {justify-content:center; text-align:center; font-size:14px}
+#error {overflow-wrap:anywhere}
+dialog form > p:empty {display:none}
+.preview-pages {display:flex; align-items:center; justify-content:center; gap:16px; margin-top:6px}
+.preview-pages button {font-size:24px; background:#eef1fb; width:44px; height:44px}
+@media(max-width:380px){
+  #quick button {justify-content:flex-start}
+  .desk button {font-size:13px}
+  .desk button svg {flex:none}
+}

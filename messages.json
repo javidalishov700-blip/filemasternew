@@ -1,4 +1,14 @@
 {
+  "Choose photos":{"tr":"Fotoğraf seç","ru":"Выбрать фото"},
+  "Save DOCX":{"tr":"DOCX kaydet","ru":"Сохранить DOCX"},
+  "Create PDF":{"tr":"PDF oluştur","ru":"Создать PDF"},
+  "Save as {format}":{"tr":"{format} olarak kaydet","ru":"Сохранить как {format}"},
+  "Home layout":{"tr":"Ana ekran düzeni","ru":"Вид главной страницы"},
+  "List":{"tr":"Liste","ru":"Список"},
+  "Grid":{"tr":"Izgara","ru":"Сетка"},
+  "New documents":{"tr":"Yeni belge biçimi","ru":"Формат документов"},
+  "Blank PDF": {"tr":"Boş PDF","ru":"Пустой PDF"},
+  "New Word document": {"tr":"Yeni Word belgesi","ru":"Новый документ Word"},
   "Support": { "tr": "Destek", "ru": "Поддержка" },
   "PDF to Word": {
     "tr": "PDF’ten Word’e",

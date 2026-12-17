@@ -1,6 +1,20 @@
 // FileWing iOS production ad units.
 const rewardUnit = "ca-app-pub-4448830215845263/9551426969";
 const interstitialUnit = "ca-app-pub-4448830215845263/7683811522";
+// Bound network loads only. Never time out a consent decision or award a video early.
+async function loadWithDeadline(request) {
+  let timer;
+  try {
+    return await Promise.race([
+      request,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Ad load timed out")), 12000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const conversions = new Set([
   "read",
   "image",
@@ -22,6 +36,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     loading = null,
     readyAt = null;
   let completed = 0,
+    requestingReward = false,
     finishAd = null,
     started = null,
     rewardReady = null,
@@ -101,7 +116,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     try {
       if (wantsBanner && idle() && banner === "none") {
         banner = "loading";
-        await sdk.prepareBanner(options);
+        await loadWithDeadline(sdk.prepareBanner(options));
         if (token !== generation) return;
         banner = "prepared";
       }
@@ -125,13 +140,11 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
   async function setup(requested) {
     if (!allowed) {
       const token = generation;
-      let info = await sdk.requestConsentInfo();
+      let info = await loadWithDeadline(sdk.requestConsentInfo());
       if (!enabled || changing || token !== generation) return false;
-      if (
-        info.status === "REQUIRED" &&
-        info.isConsentFormAvailable &&
-        (idle() || requested)
-      ) {
+      privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
+      if (info.status === "REQUIRED") {
+        if (!info.isConsentFormAvailable || (!idle() && !requested)) return false;
         info = await sdk.showConsentForm();
       }
       if (!enabled || changing || token !== generation) return false;
@@ -173,8 +186,9 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     loading = (async () => {
       if (!(await start())) return false;
       void updateBanner();
-      await sdk.prepareInterstitial({ adId: interstitialUnit, npa: true });
-      if (!enabled || changing) return false;
+      const token = generation;
+      await loadWithDeadline(sdk.prepareInterstitial({ adId: interstitialUnit, npa: true }));
+      if (!enabled || changing || !allowed || token !== generation) return false;
       readyAt = now();
       return true;
     })()
@@ -245,15 +259,18 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       notify = fn;
     },
     async reward(stillHere) {
-      if (!enabled || changing || finishAd || rewardLoading) return false;
+      if (!enabled || changing || finishAd || requestingReward) return false;
+      requestingReward = true;
       try {
         if (!(await start(true)) || !stillHere()) return false;
         if (!rewardReady || now() - rewardReady >= 50 * 60000) {
-          rewardLoading = sdk.prepareRewardVideoAd({
+          const token = generation;
+          rewardLoading = loadWithDeadline(sdk.prepareRewardVideoAd({
             adId: rewardUnit,
             npa: true,
-          });
+          }));
           await rewardLoading;
+          if (token !== generation || !enabled || !allowed) return false;
           rewardReady = now();
         }
         if (!stillHere()) return false;
@@ -267,6 +284,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
         return false;
       } finally {
         rewardLoading = null;
+        requestingReward = false;
       }
     },
     banner(visible) {

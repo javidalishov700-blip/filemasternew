@@ -1,4 +1,5 @@
 import { annotate } from "./marks";
+import fontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url";
 import { t, lang } from "./i18n";
 import { PDFDocument, degrees } from "pdf-lib";
 import { zipSync, unzipSync } from "fflate";
@@ -28,7 +29,7 @@ export async function picture(f, max) {
     img.src = url;
     await img.decode();
     const scale = Math.min(1, max / Math.max(img.width, img.height)),
-      c = canvas(img.width * scale, img.height * scale),
+      c = canvas(Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale))),
       ctx = c.getContext("2d");
     ctx.drawImage(img, 0, 0, c.width, c.height);
     return c;
@@ -52,7 +53,13 @@ export async function render(page, scale) {
   return c;
 }
 async function addCanvas(pdf, c, quality) {
-  const img = await pdf.embedJpg(await bytes(await encode(c, "jpg", quality)));
+  const ctx = c.getContext("2d");
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "white";
+  ctx.fillRect(0,0,c.width,c.height);
+  const jpg = await encode(c, "jpg", quality);
+  c.width = 0;
+  const img = await pdf.embedJpg(await bytes(jpg));
   const page = pdf.addPage([img.width / 2, img.height / 2]);
   page.drawImage(img, {
     x: 0,
@@ -74,8 +81,6 @@ async function textOutput(t, to) {
     );
   }
   const pdf = await PDFDocument.create();
-  const fontUrl = (await import("dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url"))
-    .default;
   pdf.registerFontkit((await import("@pdf-lib/fontkit")).default);
   const font = await pdf.embedFont(await (await fetch(fontUrl)).arrayBuffer(), {
     subset: true,

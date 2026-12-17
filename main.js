@@ -1,4 +1,5 @@
 import { openWord } from "./word";
+import { PDFDocument } from "pdf-lib";
 let wordEditor;
 import { isYoutube } from "./engine";
 import { workbook } from "./workbook";
@@ -33,6 +34,10 @@ import {
   Film,
   QrCode,
   House,
+  LayoutGrid,
+  Languages,
+  FolderClosed,
+  Settings,
   History,
   Star,
   Settings2,
@@ -78,6 +83,10 @@ const icons = {
   Film,
   QrCode,
   House,
+  LayoutGrid,
+  Languages,
+  FolderClosed,
+  Settings,
   History,
   Star,
   Settings2,
@@ -386,6 +395,25 @@ const shortNames = {
   qr: "QR",
   rename: "Rename",
 };
+function toolIcon(id, fallback) {
+  const paths = {
+    edit: "M17 35l2-7 13-13 5 5-13 13z M29 18l5 5",
+    scan: "M7 15V8h8 M27 8h8v7 M7 27v7h8 M35 27v7h-8 M4 21h34",
+    photos: "M5 32l10-11 6 6 6-7 10 12 M25 13a3 3 0 1 0 .01 0",
+    image: "M5 32l10-11 6 6 6-7 10 12 M25 13a3 3 0 1 0 .01 0",
+    print: "M13 16V6h16v10 M12 29H5V16h32v13h-7 M12 24h18v12H12z M31 20h1",
+    sheet: "M11 17h20v15H11z M11 22h20 M11 27h20 M18 17v15",
+    word: "M11 17h19 M11 23h19 M11 29h12",
+    read: "M11 17h13 M11 23h9 M19 30h18 M31 24l6 6-6 6",
+  };
+  if (!paths[id]) return ic(fallback);
+  const paper = !["scan","photos","image","print"].includes(id);
+  return `<svg class="glyph" aria-hidden="true" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    ${paper ? '<path fill="currentColor" fill-opacity=".12" d="M6 7q0-4 4-4h14l10 10v22q0 4-4 4H10q-4 0-4-4z"/><path d="M24 3v10h10"/>' :
+      id==="print" ? '<rect x="5" y="16" width="32" height="13" fill="currentColor" opacity=".15"/>' :
+      '<rect x="5" y="7" width="32" height="28" rx="5" fill="currentColor" fill-opacity=".14" stroke-opacity="'+(id==="scan"?0:1)+'"/>'}
+    <path d="${paths[id]}" fill="${id==="edit"?"white":"none"}"/></svg>`;
+}
 function shortcuts() {
   const ids = [...new Set([...stars, "edit", "scan", "photos", "print"])]
     .filter((id) => tools.some((tool) => tool[0] === id))
@@ -393,7 +421,7 @@ function shortcuts() {
   return ids
     .map((id, i) => {
       const tool = tools.find((tool) => tool[0] === id);
-      return `<button data-shortcut="${id}" title="${tool[1]}"><b class="quick q${i}">${ic(tool[3])}</b>${t(shortNames[id])}</button>`;
+      return `<button data-shortcut="${id}" title="${tool[1]}"><b class="quick q${i}">${toolIcon(id,tool[3])}</b>${t(shortNames[id])}</button>`;
     })
     .join("");
 }
@@ -468,7 +496,7 @@ function cards() {
           (!q && cat !== t("All") && group !== cat) ||
           !matches(tool, directed)
           ? ""
-          : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${ic(icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`;
+          : `<article><button class="card" data-id="${id}"><b class="badge c${i % 6}">${toolIcon(id,icon)}</b><strong>${title}</strong><small>${desc}</small></button>${star(id)}</article>`;
       })
       .join("") ||
     '<p class="empty">' +
@@ -477,6 +505,7 @@ function cards() {
         : t("No matching tools.")) +
       "</p>";
   draw();
+  syncBanner();
 }
 const mountPlan = ads && membership(ads);
 function syncBanner() {
@@ -484,6 +513,7 @@ function syncBanner() {
     (tab === 0 || (tab === 1 && stars.length > 0)) &&
       innerHeight >= 560 &&
       innerWidth >= 320 &&
+      !$("#search")?.value.trim() &&
       !document.hidden &&
       !$("dialog[open]") &&
       !document.activeElement?.matches("input, textarea"),
@@ -500,13 +530,14 @@ if (ads) {
   }
 }
 function home() {
+  main.classList.toggle("listView", localStorage.layout !== "grid");
   release(main);
   nav.innerHTML =
     '<div class="brand"><img src="/logo.svg">FileWing</div>' +
     [0, 1, 4, 2, 3]
       .map(
         (i) =>
-          `<button data-tab="${i}" ${tab === i ? 'class="active" aria-current="page"' : ""}>${ic(["house", "star", "folder-open", "settings-2", "printer"][i])}${tabs[i]}</button>`,
+          `<button data-tab="${i}" ${tab === i ? 'class="active" aria-current="page"' : ""}>${ic(["layout-grid", "star", "folder-closed", "settings", "printer"][i])}${tabs[i]}</button>`,
       )
       .join("") +
     "<small>" +
@@ -526,7 +557,7 @@ function home() {
     main.innerHTML +=
       (tab
         ? ""
-        : `<div id="welcome"><section><div><h2>${ic("sparkles")}${t("Smart pick")}</h2><p>${t("Select a file for instant tool suggestions.")}</p><button data-id="auto">${ic("plus")} ${t("Choose file")}</button></div><img alt="" src="/art.svg"></section>
+        : `<div id="welcome"><div class="desk"><button data-id="new">${ic("pencil")} ${t("Write a note")}</button><button data-id="auto">${ic("folder-open")} ${t("Choose file")}</button></div>
  <div id="quick" aria-label="${t("Quick access")}"></div><div id="last"></div>${localStorage.welcomeSeen ? "" : `<aside class="intro"><button id="gotIt" aria-label="${t("Close")}">${ic("x")}</button><strong>${t("Your files stay on this device")}</strong><p>${t("Choose a file to see matching tools. Export a copy to keep it. All tools are free with ads. Tap the crown for No Ads.")}</p></aside>`}</div>`) +
       '<h3 id="listTitle">' +
       (tab ? t("Favorites") : t("All tools")) +
@@ -563,10 +594,21 @@ function home() {
     recent();
   } else
     main.innerHTML +=
-      `<h3>${t("Settings")}</h3><article class="settings"><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label><label><input type="checkbox" id="keep" ` +
+      `<h3>${t("Settings")}</h3><article class="settings"><label>${ic("house")} ${t("Home layout")}<select id="layout"><option value="list">${t("List")}</option><option value="grid">${t("Grid")}</option></select></label><label>${ic("file-text")} ${t("New documents")}<select id="defaultDoc"><option>PDF</option><option>DOCX</option><option>TXT</option></select></label><label>${t("Language")}<select id="language"><option value="">${t("Device language")}</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></label></article><h3>${t("My files")}</h3><article class="settings"><button data-tab="2">${ic("folder-open")} ${t("Recent")} <span id="usage">…</span>${ic("chevron-right")}</button><label><input type="checkbox" id="keep" ` +
       (localStorage.keep === "no" ? "" : "checked") +
-      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button><h3>${t("Privacy")}</h3><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/support.md" target="_blank" rel="noopener">${t("Support")}</a><a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
+      `> ${t("Keep recent files on device")}</label><button id="clear">${t("Clear saved files")}</button></article><h3>${t("Privacy")}</h3><article class="settings"><details><summary>${t("Processed on device")}</summary><p>${t("Files are processed on your device. Download hosts see your IP and the requested URL. On iOS, Google AdMob may process your IP, device information, diagnostics and ad interactions to deliver non-personalized ads.")}</p></details>${ads ? `<button id="adPrivacy" ${privacyRequired ? "" : "hidden"}>${t("Ad privacy options")}</button><p role="status" id="adStatus"></p>` : ""}<a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/support.md" target="_blank" rel="noopener">${t("Support")}</a><a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">${t("Privacy policy")}</a><small>FileWing · 1.0</small></article>`;
   if (tab === 3) {
+    $("#language").parentElement.insertAdjacentHTML("afterbegin",ic("languages"));
+    main.querySelectorAll(".settings a").forEach(link =>
+      link.insertAdjacentHTML("beforeend",ic("arrow-up-right")));
+    const usage = $("#usage");
+    entries().then(items => {
+      usage.textContent = items.length + " · " + size(items.reduce((n,[,o]) => n + o.blob.size,0));
+    }).catch(() => usage.textContent = "—");
+    $("#layout").value = localStorage.layout || "list";
+    $("#layout").onchange = e => localStorage.layout = e.target.value;
+    $("#defaultDoc").value = localStorage.defaultDoc || "PDF";
+    $("#defaultDoc").onchange = e => localStorage.defaultDoc = e.target.value;
     $("#language").value = localStorage.language || "";
     $("#language").onchange = (e) => {
       localStorage.language = e.target.value;
@@ -578,6 +620,7 @@ function home() {
       if (confirm(t("Delete all saved files?"))) {
         for (const [k] of await entries()) await del(k);
         e.target.textContent = t("Deleted");
+        usage.textContent = "0 · 0 B";
       }
     };
   }
@@ -703,6 +746,25 @@ function show(html) {
   if (!modal.open) modal.showModal();
   draw();
 }
+function hasEdits() {
+  return wordEditor?.dirty || sheetEditor?.dirty ||
+    (editor && ([...editor.marks.values()].some(a => a.length) ||
+      modal.querySelector(".advanced input:checked") ||
+      [...modal.querySelectorAll(".advanced input:not([type=checkbox])")].some(input => input.value)));
+}
+// Keep output options when the file list changes, but never copy document content.
+function refreshFiles() {
+  const options = [...modal.querySelectorAll("form select[name],form input.ocr")];
+  form(active, printKind);
+  for (const old of options) {
+    const field = modal.querySelector("form").elements.namedItem(old.name);
+    if (!field) continue;
+    if (old.type === "checkbox") field.checked = old.checked;
+    else if ([...field.options].some(o => o.value === old.value && !o.disabled))
+      field.value = old.value;
+    field.dispatchEvent(new Event("change"));
+  }
+}
 function bindLinks(root) {
   const url = root.elements.url;
   function update() {
@@ -806,13 +868,16 @@ function form(id, kind) {
         ? `<label>${t(id === "qr" ? "Text or link" : "Text")}<textarea name="content" required maxlength="${id === "qr" ? 500 : 50000}" rows="6"></textarea></label>`
         : id === "link"
           ? `<label>${t("Media link")}<input required name="url" type="url" placeholder="https://…"></label>`
-          : '<label class="upload">' +
+          : (!files.length && ["edit","word"].includes(id)
+              ? `<button type="button" id="blankDoc">${ic("plus")} ${t(id==="edit"?"Blank PDF":"New Word document")}</button>` : "") +
+            '<label class="upload">' +
             ic("folder-open") +
             (files.length
               ? multi
                 ? t("Add files")
                 : t("Change selection")
-              : t("Choose file")) +
+              : types === pics ? t("Choose photos") :
+                t("Choose file") + (types === "*" ? "" : " · " + types.toUpperCase().replaceAll(" ", " / "))) +
             '<input hidden type="file" ' +
             (multi ? "multiple" : "") +
             (types === "*"
@@ -889,7 +954,7 @@ function form(id, kind) {
       (ads?.mayShow(id)
         ? `<small class="adNotice">${t("A short ad may appear before this conversion.")}</small>`
         : "") +
-      '<p id="error"></p>' +
+      '<p role="alert" id="error"></p>' +
       (id === "auto" || (["word", "edit"].includes(id) && !files.length)
         ? ""
         : '<button class="primary">' +
@@ -899,6 +964,15 @@ function form(id, kind) {
               ? t("Print options")
               : id === "link"
                 ? t("Download")
+                : id === "merge" ? t("Merge PDFs")
+                : id === "qr" ? t("Create QR code")
+                : id === "rename" ? t("Save name")
+                : id === "zip" ? t("Create ZIP")
+                : id === "unzip" ? t("Extract ZIP")
+                : ["photos","scan"].includes(id) ? t("Create PDF")
+                : id === "word" ? t("Save DOCX")
+                : id === "compress" ? t("Compress PDF")
+                : id === "raster" ? t("Export pages in a ZIP")
                 : t("Start")) +
           ic("arrow-up-right") +
           "</button>") +
@@ -909,6 +983,41 @@ function form(id, kind) {
   }
   const root = modal.querySelector("form");
   const picker = root.querySelector("[type=file]");
+  const submitButton = root.querySelector(".primary");
+  const goal = root.elements.to || root.elements.scanType;
+  if (goal && submitButton) {
+    const updateLabel = () => {
+      const format = goal.value === "ocr" ? "TXT" : goal.value.toUpperCase();
+      submitButton.firstChild.textContent = t("Save as {format}").replace("{format}",format);
+    };
+    goal.addEventListener("change", updateLabel);
+    updateLabel();
+  }
+  if (picker && submitButton && id !== "sheet") {
+    submitButton.disabled = files.length < (id === "merge" ? 2 : 1);
+    if (id === "merge" && files.length === 1)
+      submitButton.firstChild.textContent = t("Choose at least two PDFs.");
+  }
+  if (["scan","photos","print","image"].includes(id)) {
+    root.querySelectorAll(".selected").forEach((row,i) => {
+      if (!pics.split(" ").includes(ext(files[i]))) return;
+      const thumb = document.createElement("img");
+      thumb.className = "thumbnail";
+      thumb.alt = "";
+      thumb.loading = "lazy";
+      thumb.onload = thumb.onerror = event => {
+        URL.revokeObjectURL(thumb.src);
+        if (event.type === "error") thumb.remove();
+      };
+      thumb.src = URL.createObjectURL(files[i]);
+      row.prepend(thumb);
+    });
+  }
+  if (id === "new" && localStorage.defaultDoc)
+    {
+      root.elements.to.value = localStorage.defaultDoc.toLowerCase();
+      root.elements.to.dispatchEvent(new Event("change"));
+    }
   if (id === "new" && files.length) {
     const text = root.elements.content;
     text.disabled = true;
@@ -921,14 +1030,15 @@ function form(id, kind) {
       .catch((err) => (root.querySelector("#error").textContent = err.message));
   }
   if (id === "scan")
-    connectCamera(root, (pages) => {
-      files.push(...pages);
-      form(id, kind);
-    });
+    connectCamera(root, selectFiles);
   if (id === "word" && files.length)
     wordEditor = openWord($("#word"), files[0]);
   if (id === "sheet") sheetEditor = workbook($("#sheet"), files[0]);
-  if (id === "print") bindPrinter(root);
+  if (id === "print") {
+    bindPrinter(root);
+    if (root.querySelector("[data-direct]"))
+      root.querySelector("[data-direct]").disabled = !files.length;
+  }
   if (id === "video" || id === "sound") bindMedia(root, files[0]);
   if (id === "new")
     $("#printText").onclick = async () => {
@@ -959,47 +1069,72 @@ function form(id, kind) {
       }
     };
 
-  if (picker)
-    picker.onchange = () => {
-      if (picker.files.length) {
-        if (busy) return;
-        const incoming = [...picker.files];
-        const total = [...(multi ? files : []), ...incoming].reduce(
-          (sum, f) => sum + f.size,
-          0,
-        );
-        if (total > 100e6) {
-          $("#error").textContent = t("Select up to 100 MB in total.");
-          picker.value = "";
-          return;
-        }
-        if (
-          (wordEditor?.dirty ||
-            sheetEditor?.dirty ||
-            (editor && [...editor.marks.values()].some((a) => a.length))) &&
-          !confirm(t("Changes will be lost. Continue?"))
-        )
-          return;
-        if (id === "sheet" && picker.files[0].size > 10e6) {
-          $("#error").textContent = t("Choose a workbook under 10 MB.");
-          return;
-        }
-        const options = new FormData(picker.form);
-        files = multi ? [...files, ...picker.files] : [...picker.files];
-        form(id, kind);
-        for (const [key, value] of options) {
-          const field = modal.querySelector("form").elements.namedItem(key);
-          if (!field || key === "filename") continue;
-          if (field.type === "checkbox") field.checked = true;
-          else if (
-            !field.options ||
-            [...field.options].some((o) => o.value === value)
-          )
-            field.value = value;
-        }
-        modal.querySelector("[name=to]")?.dispatchEvent(new Event("change"));
+  function selectFiles(incoming) {
+    if (!incoming.length || busy || !root.isConnected) return;
+    const next = multi ? [...files,...incoming] : incoming;
+    const error = root.querySelector("#error");
+    if (types !== "*" && incoming.some(f => !types.split(" ").includes(ext(f))))
+      error.textContent = t("Supported formats • ") + types.toUpperCase();
+    else if (id === "scan" && next.length > 20)
+      error.textContent = t("Add up to 20 pages, then arrange them below.");
+    else if (next.reduce((sum,f) => sum + f.size,0) > 100e6)
+      error.textContent = t("Select up to 100 MB in total.");
+    else if (id === "sheet" && next[0].size > 10e6)
+      error.textContent = t("Choose a workbook under 10 MB.");
+    else {
+      if (hasEdits() && !confirm(t("Changes will be lost. Continue?"))) return;
+      files = next;
+      refreshFiles();
+      return;
+    }
+    error.scrollIntoView({block:"nearest"});
+  }
+  if (picker) picker.onchange = () => {
+    const incoming = [...picker.files];
+    picker.value = "";
+    selectFiles(incoming);
+  };
+  const blank = root.querySelector("#blankDoc");
+  if (blank) blank.onclick = async () => {
+    if (id === "word") {
+      form("new");
+      modal.querySelector("[name=to]").value = "docx";
+      modal.querySelector("[name=to]").dispatchEvent(new Event("change"));
+      modal.querySelector("textarea").focus();
+      return;
+    }
+    blank.disabled = true;
+    try {
+      const pdf = await PDFDocument.create();
+      pdf.addPage();
+      const bytes = await pdf.save();
+      if (!root.isConnected) return;
+      files = [new File([bytes], "Document.pdf", {type:"application/pdf"})];
+      form("edit");
+    } catch (error) {
+      root.querySelector("#error").textContent = error.message;
+      blank.disabled = false;
+    }
+  };
+  if (picker && !files.length && localStorage.keep !== "no") {
+    const recentFiles = document.createElement("div");
+    recentFiles.className = "sources";
+    picker.parentElement.after(recentFiles);
+    entries().then(items => {
+      if (!root.isConnected) return;
+      for (const [,item] of items.reverse().filter(([,o]) =>
+        types === "*" || types.split(" ").includes(ext(o))).slice(0,3)) {
+        if (!recentFiles.childElementCount) recentFiles.textContent = t("Recent");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = item.name;
+        button.onclick = () => {
+          selectFiles([new File([item.blob],item.name,{type:item.blob.type})]);
+        };
+        recentFiles.append(button);
       }
-    };
+    }).catch(() => recentFiles.remove());
+  }
   $("form").onsubmit = submit;
 }
 async function submit(e) {
@@ -1100,10 +1235,7 @@ async function submit(e) {
   }
 }
 function discard() {
-  const changed =
-    wordEditor?.dirty ||
-    sheetEditor?.dirty ||
-    (editor && [...editor.marks.values()].some((a) => a.length));
+  const changed = hasEdits();
   return (
     !(
       changed ||
@@ -1183,12 +1315,18 @@ document.onclick = async (e) => {
     files = [];
     form(d.shortcut);
   }
-  if (d.use) form(d.use);
+  if (d.use) {
+    if (d.use === "sheet" && files[0]?.size > 10e6) {
+      $("#error").textContent = t("Choose a workbook under 10 MB.");
+      return;
+    }
+    form(d.use);
+  }
   if (d.up || d.down || d.remove) {
     const i = Number(d.up ?? d.down ?? d.remove);
     const [file] = files.splice(i, 1);
     if (!d.remove) files.splice(i + (d.up ? -1 : 1), 0, file);
-    form(active, printKind);
+    refreshFiles();
   }
   if (d.del && confirm(t("Delete this saved copy?"))) {
     await del(+d.del);
