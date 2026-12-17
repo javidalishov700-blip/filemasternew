@@ -52,6 +52,12 @@ export async function render(page, scale) {
   return c;
 }
 async function addCanvas(pdf, c, quality) {
+  const ctx = c.getContext("2d");
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.restore();
   const img = await pdf.embedJpg(await bytes(await encode(c, "jpg", quality)));
   const page = pdf.addPage([img.width / 2, img.height / 2]);
   page.drawImage(img, {
@@ -99,26 +105,49 @@ async function textOutput(t, to) {
   }
   return pdf.save();
 }
+function cellFor(value) {
+  if (typeof value === "number" && Number.isFinite(value))
+    return { value, type: Number };
+  if (typeof value === "boolean") return { value, type: Boolean };
+  if (
+    typeof value === "string" &&
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value.trim())
+  ) {
+    const n = Number(value.trim());
+    if (Number.isSafeInteger(n) || value.includes("."))
+      return { value: n, type: Number };
+  }
+  return { value: value == null ? "" : String(value), type: String };
+}
+function rowsFromJson(raw) {
+  if (!Array.isArray(raw)) fail(t("First worksheet only. Use an array of rows for JSON."));
+  if (!raw.length) return [];
+  if (Array.isArray(raw[0])) return raw;
+  if (typeof raw[0] === "object" && raw[0] !== null) {
+    const headers = [...new Set(raw.flatMap((row) => Object.keys(row || {})))];
+    return [headers, ...raw.map((row) => headers.map((k) => row?.[k] ?? ""))];
+  }
+  return raw.map((v) => [v]);
+}
 async function table(f, to) {
   const Papa = (await import("papaparse")).default;
   let data;
-  if (ext(f) === "xlsx" || to === "xlsx") {
-    if (to === "xlsx") {
-      const write = (await import("write-excel-file/browser")).default;
-      return write(
-        Papa.parse(await f.text()).data.map((row) =>
-          row.map((value) => ({ value, type: String })),
-        ),
-      ).toBlob();
-    }
+  if (ext(f) === "xlsx") {
     data = await (await import("read-excel-file/browser")).readSheet(f);
-  } else if (ext(f) === "json") data = JSON.parse(await f.text());
-  else data = Papa.parse(await f.text()).data;
+  } else if (ext(f) === "json") {
+    data = rowsFromJson(JSON.parse(await f.text()));
+  } else {
+    data = Papa.parse(await f.text()).data;
+  }
+  if (to === "xlsx") {
+    const write = (await import("write-excel-file/browser")).default;
+    return write(data.map((row) => row.map(cellFor))).toBlob();
+  }
   return to === "json"
     ? JSON.stringify(data, null, 2)
     : Papa.unparse(data, { escapeFormulae: true });
 }
-async function audio(f, to, bitrate = 192) {
+async function audio(f, to, bitrate = 192, onProgress) {
   const context = new AudioContext({ sampleRate: 44100 });
   try {
     const a = await context.decodeAudioData(await f.arrayBuffer()),
@@ -133,10 +162,17 @@ async function audio(f, to, bitrate = 192) {
       const { Mp3Encoder } = await import("@breezystack/lamejs"),
         encoder = new Mp3Encoder(channels, a.sampleRate, Number(bitrate)),
         chunks = [];
-      for (let i = 0; i < a.length; i += 1152)
+      let step = 0;
+      for (let i = 0; i < a.length; i += 1152) {
         chunks.push(
           encoder.encodeBuffer(...samples.map((s) => s.subarray(i, i + 1152))),
         );
+        if (++step % 200 === 0) {
+          onProgress?.(Math.min(99, Math.round((i / a.length) * 100)));
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      onProgress?.(100);
       return new Blob([...chunks, encoder.flush()]);
     }
     const size = a.length * channels * 2,
@@ -173,6 +209,34 @@ async function audio(f, to, bitrate = 192) {
 }
 export const isYoutube = (host) =>
   /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)\.?$/i.test(host);
+function urlBaseName(u) {
+  try {
+    const seg = decodeURIComponent(u.pathname.split("/").pop() || "")
+      .replace(/\.[^.]+$/, "")
+      .trim();
+    return seg || "FileWing";
+  } catch {
+    return "FileWing";
+  }
+}
+function detectMedia(data) {
+  if (data.length < 12) return null;
+  if (
+    data[4] === 0x66 &&
+    data[5] === 0x74 &&
+    data[6] === 0x79 &&
+    data[7] === 0x70
+  ) {
+    const brand = String.fromCharCode(data[8], data[9], data[10], data[11]);
+    if (brand === "M4A " || brand === "M4B ") return "m4a";
+    if (brand === "qt  ") return "mov";
+    return "mp4";
+  }
+  if (data[0] === 0x49 && data[1] === 0x44 && data[2] === 0x33) return "mp3";
+  if (data[0] === 0xff && (data[1] & 0xe0) === 0xe0 && (data[1] & 0x06) !== 0)
+    return "mp3";
+  return null;
+}
 async function download(url) {
   const u = new URL(url);
   if (u.protocol !== "https:" || u.username || u.password)
@@ -180,25 +244,51 @@ async function download(url) {
   if (isYoutube(u.hostname)) fail(t("Use YouTube Studio for your uploads."));
   let data;
   if (Capacitor.isNativePlatform()) {
+    try {
+      const head = await CapacitorHttp.request({
+        method: "HEAD",
+        url: u.href,
+        connectTimeout: 15000,
+        readTimeout: 15000,
+      });
+      const len = Number(
+        head.headers?.["content-length"] ?? head.headers?.["Content-Length"],
+      );
+      if (len > 1e8) fail(t("File exceeds the 100 MB limit."));
+    } catch (e) {
+      if (e.message === t("File exceeds the 100 MB limit.")) throw e;
+    }
     const r = await CapacitorHttp.get({
       url: u.href,
       responseType: "arraybuffer",
+      connectTimeout: 15000,
+      readTimeout: 60000,
     });
-    if (r.status !== 200) fail(t("Cannot open link."));
-    data = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
+    if (r.status < 200 || r.status >= 300) fail(t("Cannot open link."));
+    const raw = atob(r.data);
+    if (raw.length > 1e8) fail(t("File exceeds the 100 MB limit."));
+    data = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i);
   } else {
-    const r = await fetch(u, { credentials: "omit" });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    let r;
+    try {
+      r = await fetch(u, { credentials: "omit", signal: controller.signal });
+    } catch {
+      fail(t("Download failed. The server may block browser downloads."));
+    } finally {
+      clearTimeout(timer);
+    }
     if (!r.ok) fail(t("Download failed."));
     if (Number(r.headers.get("content-length")) > 1e8)
-      fail(t("Select up to 100 MB in total."));
+      fail(t("File exceeds the 100 MB limit."));
     data = new Uint8Array(await r.arrayBuffer());
   }
-  if (data.length > 1e8) fail(t("Select up to 100 MB in total."));
-  const sig = new TextDecoder().decode(data.slice(0, 12));
-  if (sig.slice(4, 8) === "ftyp") return [data, "mp4"];
-  if (sig.startsWith("ID3") || (data[0] === 255 && (data[1] & 224) === 224))
-    return [data, "mp3"];
-  fail(t("Link directly to an MP3 or MP4."));
+  if (data.length > 1e8) fail(t("File exceeds the 100 MB limit."));
+  const kind = detectMedia(data);
+  if (!kind || kind === "mov") fail(t("Link directly to an MP3 or MP4."));
+  return [data, kind, urlBaseName(u)];
 }
 export async function run(
   id,
@@ -217,12 +307,15 @@ export async function run(
     bitrate,
     readScan,
     width,
+    onProgress,
   },
 ) {
   const f = files[0],
-    result = (data, suffix = to) => ({
+    result = (data, suffix = to, baseName) => ({
       name:
-        (f?.name.replace(/\.[^.]+$/, "") || "FileWing") + "-export." + suffix,
+        (baseName || f?.name.replace(/\.[^.]+$/, "") || "FileWing") +
+        (baseName ? "." : "-export.") +
+        suffix,
       blob: new Blob([data]),
     });
   if (id === "new") return result(await textOutput(content, to));
@@ -257,7 +350,7 @@ export async function run(
       blob: new Blob([data]),
     }));
   }
-  if (id === "sound") return result(await audio(f, to, bitrate));
+  if (id === "sound") return result(await audio(f, to, bitrate, onProgress));
   if (id === "table") return result(await table(f, to));
   if (id === "doc") {
     const text =
@@ -340,12 +433,24 @@ export async function run(
           ctx.fillStyle = "#5437cc";
           ctx.font = "bold 38px sans-serif";
           ctx.fillText(note, 8, 50, 1180);
-          const w = p.getWidth() * 0.8;
+          const angle = ((p.getRotation().angle % 360) + 360) % 360;
+          const pw = p.getWidth(),
+            ph = p.getHeight();
+          const w = (angle === 90 || angle === 270 ? ph : pw) * 0.8;
+          const h = (w * 70) / 1200;
+          const pos =
+            angle === 90
+              ? { x: pw - 10, y: ph * 0.1 }
+              : angle === 180
+                ? { x: pw * 0.9, y: ph - 10 }
+                : angle === 270
+                  ? { x: 10, y: ph * 0.9 }
+                  : { x: pw * 0.1, y: 10 };
           p.drawImage(await out.embedPng(await bytes(await encode(c, "png"))), {
-            x: w * 0.1,
-            y: 10,
+            ...pos,
             width: w,
-            height: (w * 70) / 1200,
+            height: h,
+            rotate: degrees(angle),
           });
         }
       }

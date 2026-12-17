@@ -49,7 +49,7 @@ export function connectCamera(root, add) {
           ),
         );
     } catch (e) {
-      root.querySelector("#error").textContent = e.message;
+      root.querySelector("#error").textContent = t(e.message);
     } finally {
       camera.disabled = false;
     }
@@ -104,7 +104,7 @@ export function bindPrinter(root) {
       root.querySelector("[data-direct]").hidden = !selected || !button.form;
       out.textContent = selected;
     } catch (e) {
-      out.textContent = e.message;
+      out.textContent = t(e.message);
     }
   };
 }
@@ -116,9 +116,14 @@ export async function printFiles(files, direct = false) {
   let blob = files[0],
     name = blob.name;
   if (photos) {
-    if (native && files.length === 1)
-      blob = await encode(await picture(blob, 4096));
-    else blob = (await run("photos", files, {})).blob;
+    if (native && files.length === 1) {
+      const c = await picture(blob, 4096);
+      const ctx = c.getContext("2d");
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, c.width, c.height);
+      blob = await encode(c);
+    } else blob = (await run("photos", files, {})).blob;
   } else if (files.length > 1) {
     if (!files.every((f) => ext(f) === "pdf"))
       throw Error(t("Select only photos or only PDFs for batch printing."));

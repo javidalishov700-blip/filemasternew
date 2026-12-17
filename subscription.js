@@ -21,7 +21,7 @@ export function membership(ads) {
         ? t("Ad-free")
         : paused
           ? t("No Ads · {n} min").replace("{n}", remaining)
-          : "No Ads";
+          : t("No Ads");
     if (!panel) return;
     panel.querySelector("#reward").hidden = active !== false || paused;
     panel.querySelector("#remaining").textContent = paused
@@ -58,7 +58,7 @@ export function membership(ads) {
     box.className = "gold";
     box.setAttribute("aria-labelledby", "planName");
     box.innerHTML = `<button id="dismiss" aria-label="${t("Close")}">×</button>
-      <div class="medal"></div><h2 id="planName">FileWing <em>No Ads</em></h2>
+      <div class="medal"></div><h2 id="planName">FileWing <em>${t("No Ads")}</em></h2>
       <p id="plan"></p><div id="offers"><button id="buy" disabled>…</button><button id="yearly" hidden disabled></button></div>
       <button id="manage">${t("Manage subscription")}</button>
       <p id="renewal">${t("Charged to your Apple Account. Renews automatically unless canceled at least 24 hours before renewal in App Store subscriptions.")}</p>
@@ -67,7 +67,7 @@ export function membership(ads) {
       <p role="status"></p><button id="restore">${t("Restore purchases")}</button>
       <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">${t("Terms of use")}</a>
       <details><summary>${t("Privacy policy")}</summary><p>${t("Files stay on your device unless you share them. Download hosts receive your IP and URL. Google AdMob may process IP, device, diagnostic and interaction data for non-personalized ads. Apple handles billing. FileWing checks subscription status on your device and does not receive payment details.")}</p>
-      <a href="https://github.com/javidalishov700-blip/filemasternew/blob/dosyivo-ios/site/privacy.md" target="_blank" rel="noopener">FileWing</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple</a></details>`;
+      <a href="https://javidalishov700-blip.github.io/filemasternew/privacy.html" target="_blank" rel="noopener">FileWing</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple</a></details>`;
     box.querySelector(".medal").append(createElement(Crown));
     const status = box.querySelector('[role="status"]'),
       buy = box.querySelector("#buy");
@@ -103,6 +103,7 @@ export function membership(ads) {
         }
         if (id === "manage") await store.manage();
         if (id === "restore") await store.restore();
+        let verified = false;
         if (id === "buy" || id === "yearly") {
           const { result } = await store.subscribe({
             plan: id === "yearly" ? "yearly" : "monthly",
@@ -110,10 +111,18 @@ export function membership(ads) {
           if (result === "pending")
             status.textContent = t("Awaiting purchase approval.");
           if (result !== "verified") return;
+          verified = true;
         }
         await refresh();
-        if (active === null || (["buy", "yearly"].includes(id) && !active))
-          status.textContent = t(unavailable);
+        if (verified && !active) {
+          await new Promise((r) => setTimeout(r, 400));
+          await refresh();
+          if (!active) {
+            active = true;
+            render();
+          }
+        }
+        if (active === null) status.textContent = t(unavailable);
         if (id === "restore" && active === false)
           status.textContent = t("No active subscription found.");
       } catch {
