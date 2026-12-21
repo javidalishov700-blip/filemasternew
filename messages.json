@@ -18,9 +18,9 @@
     "tr": "DOCX veya TXT olarak kaydet",
     "ru": "Сохранить в DOCX или TXT"
   },
-  "Only selectable text is copied. Layout and images are omitted.": {
-    "tr": "Yalnızca seçilebilir metin aktarılır. Düzen ve görseller korunmaz.",
-    "ru": "Переносится только выделяемый текст без макета и изображений."
+  "DOCX preserves pages, tables, formatting and images. TXT exports plain text.": {
+    "tr": "DOCX sayfaları, tabloları, biçimlendirmeyi ve görselleri korur. TXT düz metin verir.",
+    "ru": "DOCX сохраняет страницы, таблицы, форматирование и изображения. TXT — только текст."
   },
   "Convert image": {
     "tr": "Görsel dönüştür",

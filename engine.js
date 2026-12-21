@@ -378,6 +378,17 @@ export async function run(
       images = {},
       lines = [];
     try {
+      if (id === "read" && to === "docx") {
+        const { pdfToDocx } = await import("./pdf-to-docx");
+        const blob = await pdfToDocx(pdf, {
+          render,
+          encode,
+          bytes,
+          readScan,
+          onProgress,
+        });
+        return result(blob, "docx");
+      }
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         if (id === "read") {

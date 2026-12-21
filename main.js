@@ -126,7 +126,7 @@ const tools = [
     "PDF",
     pdf,
     "docx txt",
-    t("Only selectable text is copied. Layout and images are omitted."),
+    t("DOCX preserves pages, tables, formatting and images. TXT exports plain text."),
   ],
   [
     "image",
