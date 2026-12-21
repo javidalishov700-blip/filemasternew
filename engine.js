@@ -352,6 +352,13 @@ export async function run(
   if (id === "sound") return result(await audio(f, to, bitrate, onProgress));
   if (id === "table") return result(await table(f, to));
   if (id === "doc") {
+    if (ext(f) === "docx" && to === "pdf") {
+      const { docxToPdf } = await import("./docx-to-pdf");
+      return result(await docxToPdf(f), "pdf");
+    }
+    if (ext(f) === "docx" && to === "docx") {
+      return result(await bytes(f), "docx");
+    }
     const text =
       ext(f) === "docx"
         ? (
@@ -411,6 +418,20 @@ export async function run(
         return result(await textOutput(lines.join("\n"), to));
       }
       if (id === "raster") return result(zipSync(images, { level: 0 }), "zip");
+      if (id === "compress") {
+        const origBytes = await bytes(f);
+        let best = await out.save({ useObjectStreams: true });
+        try {
+          const lossless = await (
+            await PDFDocument.load(origBytes)
+          ).save({ useObjectStreams: true });
+          if (lossless.length < best.length) best = lossless;
+        } catch {
+          // Ignore lossless optimization if source PDF uses unsupported encryption/features
+        }
+        if (origBytes.length < best.length) best = origBytes;
+        return result(best, "pdf");
+      }
     } finally {
       await pdf.destroy();
     }

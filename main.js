@@ -166,7 +166,7 @@ const tools = [
     t("Docs"),
     "docx txt",
     "pdf docx txt",
-    t("Text only. Images and layout are omitted."),
+    t("PDF preserves headings, formatting, lists, tables and images."),
   ],
   [
     "sound",
@@ -213,7 +213,7 @@ const tools = [
     pdf,
     "",
     t(
-      "Pages become images. Links and text selection are lost. File size may increase.",
+      "Automatically keeps the smallest version (lossless or reduced resolution).",
     ),
   ],
   [

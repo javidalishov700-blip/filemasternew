@@ -74,9 +74,9 @@
     "tr": "Belge",
     "ru": "Документы"
   },
-  "Text only. Images and layout are omitted.": {
-    "tr": "Metin aktarılır. Görseller ve sayfa düzeni korunmaz.",
-    "ru": "Только текст без изображений и оформления."
+  "PDF preserves headings, formatting, lists, tables and images.": {
+    "tr": "PDF başlıkları, biçimlendirmeyi, listeleri, tabloları ve görselleri korur.",
+    "ru": "PDF сохраняет заголовки, форматирование, списки, таблицы и изображения."
   },
   "Convert audio": {
     "tr": "Ses dönüştür",
@@ -126,9 +126,9 @@
     "tr": "Sayfaları düşük boyutta kaydet",
     "ru": "Уменьшить разрешение"
   },
-  "Pages become images. Links and text selection are lost. File size may increase.": {
-    "tr": "Sayfalar görsele dönüşür. Metin seçimi ve bağlantılar kaybolur. Boyut artabilir.",
-    "ru": "Страницы станут изображениями без активных ссылок и выделения текста. Размер может вырасти."
+  "Automatically keeps the smallest version (lossless or reduced resolution).": {
+    "tr": "Otomatik olarak en küçük boyutu (kayıpsız veya düşük çözünürlüklü) seçer.",
+    "ru": "Автоматически выбирает наименьший размер (без потерь или со сжатием)."
   },
   "Create ZIP": {
     "tr": "ZIP oluştur",
