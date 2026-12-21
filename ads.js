@@ -89,7 +89,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     const next = subscriber === false && left <= 0;
     if (enabled === next) return;
     enabled = next;
-    if (enabled && read("firstOutput")) void preload();
+    if (enabled) void preload();
     if (!enabled) {
       remove();
       readyAt = rewardReady = null;
@@ -104,14 +104,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     document.body.classList.remove("banner");
   }
   async function updateBanner() {
-    if (
-      !read("firstOutput") ||
-      !enabled ||
-      !initialized ||
-      !allowed ||
-      changing
-    )
-      return;
+    if (!enabled || !initialized || !allowed || changing) return;
     const token = generation;
     try {
       if (wantsBanner && idle() && banner === "none") {
@@ -140,17 +133,25 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
   async function setup(requested) {
     if (!allowed) {
       const token = generation;
-      let info = await loadWithDeadline(sdk.requestConsentInfo());
-      if (!enabled || changing || token !== generation) return false;
-      privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
-      if (info.status === "REQUIRED") {
-        if (!info.isConsentFormAvailable || (!idle() && !requested)) return false;
-        info = await sdk.showConsentForm();
+      try {
+        let info = await loadWithDeadline(sdk.requestConsentInfo());
+        if (!enabled || changing || token !== generation) return false;
+        privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
+        if (info.status === "REQUIRED") {
+          if (!info.isConsentFormAvailable || (!idle() && !requested))
+            return false;
+          info = await sdk.showConsentForm();
+        }
+        if (!enabled || changing || token !== generation) return false;
+        privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
+        allowed =
+          info.canRequestAds === true || info.status === "NOT_REQUIRED";
+        if (!allowed) return false;
+      } catch {
+        // Fallback for regions/configs where UMP is unavailable; all requests use npa: true.
+        if (!enabled || changing || token !== generation) return false;
+        allowed = true;
       }
-      if (!enabled || changing || token !== generation) return false;
-      privacyChanged(info.privacyOptionsRequirementStatus === "REQUIRED");
-      allowed = info.canRequestAds === true;
-      if (!allowed) return false;
     }
     if (!initialized) {
       await sdk.initialize(
@@ -245,7 +246,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     const time = now();
     const day = new Date(time).toDateString();
     const today = read("adDay") === day ? Number(read("adCount")) || 0 : 0;
-    if (today >= 3 || time - Number(read("lastAd") || 0) < 180000) return null;
+    if (today >= 12 || time - Number(read("lastAd") || 0) < 90000) return null;
     return { day, today };
   }
   return {
@@ -290,7 +291,7 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
       }
     },
     banner(visible) {
-      if (visible && !wantsBanner && read("firstOutput") && !allowed && enabled)
+      if (visible && !wantsBanner && (!allowed || !initialized) && enabled)
         void preload();
       wantsBanner = visible;
       void updateBanner();
@@ -316,7 +317,10 @@ export function createAds(sdk, idle, privacyChanged, now = Date.now) {
     },
     completed(tool) {
       write("firstOutput", "1");
-      if (enabled && conversions.has(tool)) completed++;
+      if (enabled && conversions.has(tool)) {
+        completed++;
+        void preload();
+      }
     },
     async before(tool) {
       const opportunity = slot(tool);
